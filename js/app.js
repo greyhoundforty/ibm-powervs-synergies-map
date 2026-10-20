@@ -21,11 +21,11 @@ const state = {
   laneFilter: null,
   osFilter: null,
   chromeBound: false,
-  viewMode: "grid", // "network" | "grid" | "matrix" | "availability"
+  viewMode: "grid", // "grid" (radial map) | "architecture" | "network" | "availability"
   // Network view state
   netSelected: null,   // id of selected node in network view
-  // Matrix view state
-  matrixOs: null,      // selected OS id in matrix view
+  // Architecture view state
+  archSelected: null,  // selected node id in architecture view
   // Availability view state
   availSystems: null,  // parsed available-systems.json
   availFilter: null,   // selected machine type id, or null = all
@@ -103,11 +103,20 @@ function selectProduct(id) {
   renderLegend();
   renderOsFilter();
   renderSidebar();
-  if (state.viewMode === "grid") applyGridHighlights();
+  if (state.viewMode === "grid") applyMapHighlights();
 }
 
 // Returns the OS tag implied by the selected node (e.g. "os_aix" → "aix")
 const OS_NODE_MAP = { os_aix: "aix", os_ibmi: "ibmi", os_linux: "linux", os_ocp: "ocp" };
+
+function getConnectedIds(id) {
+  const ids = new Set();
+  for (const c of state.connections) {
+    if (c.from === id) ids.add(c.to);
+    if (c.to === id) ids.add(c.from);
+  }
+  return ids;
+}
 
 function productMatchesOs(product, osTag) {
   if (!osTag) return true;
@@ -133,7 +142,7 @@ function renderOsFilter() {
       renderOsFilter();
       renderLegend();
       renderSidebar();
-      if (state.viewMode === "grid") applyGridHighlights();
+      if (state.viewMode === "grid") applyMapHighlights();
     });
   });
 }
@@ -386,19 +395,34 @@ function renderLegend() {
       const cat = chip.dataset.cat;
       state.laneFilter = state.laneFilter === cat ? null : cat;
       renderLegend();
-      if (state.viewMode === "grid") applyGridHighlights();
+      if (state.viewMode === "grid") applyMapHighlights();
     });
   });
 }
 
-const VALID_VIEWS = new Set(["grid", "matrix", "network", "availability"]);
+const VALID_VIEWS = new Set(["grid", "architecture", "network", "availability"]);
+const LEGACY_VIEW_ALIASES = { matrix: "grid" };
+
+function normalizeViewId(viewId) {
+  if (LEGACY_VIEW_ALIASES[viewId]) return LEGACY_VIEW_ALIASES[viewId];
+  return VALID_VIEWS.has(viewId) ? viewId : "grid";
+}
+
+function modeClassFor(viewId) {
+  if (viewId === "grid") return "is-grid-mode";
+  if (viewId === "architecture") return "is-arch-mode";
+  if (viewId === "availability") return "is-avail-mode";
+  return "is-network-mode";
+}
 
 // Shared function that switches the active view, updates the URL hash,
 // and re-renders. Safe to call before or after load().
 function switchToView(viewId) {
-  if (!VALID_VIEWS.has(viewId)) viewId = "grid";
+  viewId = normalizeViewId(viewId);
   if (state.viewMode === viewId) return;
   state.viewMode = viewId;
+  state.archSelected = null;
+  if (viewId !== "network") state.netSelected = null;
 
   // Update hash without adding a browser history entry
   history.replaceState(null, "", `#${viewId === "grid" ? "" : viewId}`);
@@ -406,32 +430,24 @@ function switchToView(viewId) {
   const main = document.getElementById("main");
   renderViewSwitch();
   // Tear down previous view area
-  ["grid-area", "network-area", "matrix-area", "avail-area"].forEach((id) => {
+  ["grid-area", "network-area", "arch-area", "avail-area", "matrix-area"].forEach((id) => {
     const el = document.getElementById(id);
     if (el) el.remove();
   });
-  main.classList.remove("is-grid-mode", "is-network-mode", "is-matrix-mode", "is-avail-mode");
+  main.classList.remove("is-grid-mode", "is-network-mode", "is-arch-mode", "is-avail-mode", "is-matrix-mode");
   document.getElementById("sidebar").classList.remove("is-open");
-  if (viewId === "grid") {
-    main.classList.add("is-grid-mode");
-    renderGridView();
-  } else if (viewId === "matrix") {
-    main.classList.add("is-matrix-mode");
-    renderMatrixView();
-  } else if (viewId === "availability") {
-    main.classList.add("is-avail-mode");
-    renderAvailabilityView();
-  } else {
-    main.classList.add("is-network-mode");
-    renderNetworkView();
-  }
+  main.classList.add(modeClassFor(viewId));
+  if (viewId === "grid") renderGridView();
+  else if (viewId === "architecture") renderArchitectureView();
+  else if (viewId === "availability") renderAvailabilityView();
+  else renderNetworkView();
 }
 
 function renderViewSwitch() {
   if (!els.viewSwitch) return;
   const modes = [
-    { id: "grid",         label: "Grid"         },
-    { id: "matrix",       label: "OS Matrix"    },
+    { id: "grid",         label: "Map"          },
+    { id: "architecture", label: "Architecture" },
     { id: "network",      label: "Network"      },
     { id: "availability", label: "Availability" },
   ];
@@ -446,203 +462,664 @@ function renderViewSwitch() {
 }
 
 // ---------------------------------------------------------------------------
-// Grid view
+// Map view (radial) — replaces the old column Grid
 // ---------------------------------------------------------------------------
 
-// Categories shown as integration columns (skip powervs hub lane)
-const GRID_INTEGRATION_CATS = ["storage", "backups", "replication", "migration", "cloud_services"];
+// Lane arcs around the hub (everything except the powervs hub category)
+const MAP_LANE_CATS = ["os", "storage", "backups", "replication", "migration", "cloud_services"];
+
+function laneColor(playId) {
+  return `var(--play-${playId})`;
+}
+
+function inodeClasses(p) {
+  const classes = ["inode"];
+  if (p.hub) classes.push("is-hub");
+  if (state.selectedId === p.id) classes.push("is-active");
+
+  const q = state.query ? state.query.trim().toLowerCase() : "";
+  if (q) {
+    classes.push(matchesQuery(p, q) ? "is-query-hit" : "is-dimmed");
+  } else if (state.selectedId && state.selectedId !== p.id) {
+    const connected = getConnectedIds(state.selectedId);
+    classes.push(connected.has(p.id) ? "is-highlighted" : "is-dimmed");
+  } else if (state.osFilter && !productMatchesOs(p, state.osFilter)) {
+    classes.push("is-dimmed");
+  } else if (state.laneFilter && p.cat !== state.laneFilter && !p.hub) {
+    classes.push("is-dimmed");
+  } else if (state.osFilter && productMatchesOs(p, state.osFilter) && !p.hub) {
+    classes.push("is-highlighted");
+  } else if (state.laneFilter && p.cat === state.laneFilter) {
+    classes.push("is-highlighted");
+  }
+  return classes.join(" ");
+}
+
+function buildRadialSvg() {
+  const cats = state.categories;
+  const intCats = MAP_LANE_CATS.filter((id) => cats.find((c) => c.id === id));
+  const hub = state.products.find((p) => p.hub) || state.products.find((p) => p.cat === "powervs");
+  const hubPlay = cats.find((c) => c.id === "powervs");
+  const hubPlayId = hubPlay?.playId ?? 0;
+  const hubColor = laneColor(hubPlayId);
+
+  const lanes = intCats.map((catId) => {
+    const cat = cats.find((c) => c.id === catId);
+    const products = state.products.filter((p) => p.cat === catId);
+    return {
+      catId,
+      label: cat?.label ?? catId,
+      playId: cat?.playId ?? 0,
+      color: laneColor(cat?.playId ?? 0),
+      products,
+    };
+  });
+
+  const allItems = [];
+  for (const lane of lanes) {
+    for (const p of lane.products) allItems.push({ p, lane });
+  }
+  const total = allItems.length || 1;
+
+  const CX = 500, CY = 500;
+  const R_HUB = 92;
+  const ITEM_R = 218;
+  const SPOKE_START = R_HUB + 8;
+  const LABEL_BAND_IN = 308;
+  const LABEL_BAND_OUT = 358;
+  const LABEL_R1 = LABEL_BAND_IN + 16;
+  const LABEL_R2 = LABEL_BAND_IN + 38;
+  const VIEW = 1000;
+  const PAD = 28;
+
+  const angStep = (2 * Math.PI) / total;
+  const startAngle = -Math.PI / 2;
+
+  let itemIdx = 0;
+  for (const lane of lanes) {
+    lane._startIdx = itemIdx;
+    lane._endIdx = itemIdx + lane.products.length - 1;
+    itemIdx += lane.products.length;
+  }
+  allItems.forEach((obj, idx) => {
+    obj.angle = startAngle + idx * angStep;
+  });
+
+  function wedgeD(ri, ro, a0, a1, laf) {
+    const x00 = CX + ri * Math.cos(a0), y00 = CY + ri * Math.sin(a0);
+    const x01 = CX + ri * Math.cos(a1), y01 = CY + ri * Math.sin(a1);
+    const x10 = CX + ro * Math.cos(a0), y10 = CY + ro * Math.sin(a0);
+    const x11 = CX + ro * Math.cos(a1), y11 = CY + ro * Math.sin(a1);
+    return `M ${x00} ${y00} A ${ri} ${ri} 0 ${laf} 1 ${x01} ${y01} L ${x11} ${y11} A ${ro} ${ro} 0 ${laf} 0 ${x10} ${y10} Z`;
+  }
+
+  function arcPathAt(r, a0, a1, laf, onBottom) {
+    if (onBottom) {
+      const tx0 = CX + r * Math.cos(a1), ty0 = CY + r * Math.sin(a1);
+      const tx1 = CX + r * Math.cos(a0), ty1 = CY + r * Math.sin(a0);
+      return `M ${tx0} ${ty0} A ${r} ${r} 0 ${laf} 0 ${tx1} ${ty1}`;
+    }
+    const tx0 = CX + r * Math.cos(a0), ty0 = CY + r * Math.sin(a0);
+    const tx1 = CX + r * Math.cos(a1), ty1 = CY + r * Math.sin(a1);
+    return `M ${tx0} ${ty0} A ${r} ${r} 0 ${laf} 1 ${tx1} ${ty1}`;
+  }
+
+  let defs = "";
+  let wedges = "";
+  let bands = "";
+  let spokes = "";
+  let items = "";
+
+  lanes.forEach((lane, gi) => {
+    if (!lane.products.length) return;
+    const ia0 = allItems[lane._startIdx].angle;
+    const ia1 = allItems[lane._endIdx].angle;
+    const arcPad = angStep * 0.45;
+    const a0 = ia0 - arcPad;
+    const a1 = ia1 + arcPad;
+    const da = a1 - a0;
+    const laf = da > Math.PI ? 1 : 0;
+    const fillOpacity = gi % 2 === 0 ? 0.16 : 0.09;
+    const bandOpacity = gi % 2 === 0 ? "1" : "0.7";
+
+    wedges += `<g class="garc" style="--gc:${lane.color}">
+      <path d="${wedgeD(R_HUB + 6, LABEL_BAND_OUT, a0, a1, laf)}"
+            fill="${lane.color}" opacity="${fillOpacity}" />
+    </g>`;
+
+    const pid = `ap-${lane.catId}`;
+    const arcMid = (a0 + a1) / 2;
+    const onBottom = Math.sin(arcMid) > 0;
+    const labelMidR = (LABEL_R1 + LABEL_R2) / 2;
+    const words = lane.label.split(" ");
+    const useTwoLines = lane.label.length > 22;
+
+    if (useTwoLines) {
+      defs += `<path id="${pid}a" d="${arcPathAt(LABEL_R1, a0, a1, laf, onBottom)}" fill="none"/>`;
+      defs += `<path id="${pid}b" d="${arcPathAt(LABEL_R2, a0, a1, laf, onBottom)}" fill="none"/>`;
+    } else {
+      defs += `<path id="${pid}a" d="${arcPathAt(labelMidR, a0, a1, laf, onBottom)}" fill="none"/>`;
+    }
+
+    let lineA = "";
+    let lineB = "";
+    if (useTwoLines) {
+      let mid = Math.ceil(words.length / 2);
+      if (words[mid - 1] === "&") mid += 1;
+      else if (words[mid] === "&") mid += 1;
+      lineA = words.slice(0, mid).join(" ").toUpperCase();
+      lineB = words.slice(mid).join(" ").toUpperCase();
+      if (onBottom) { const tmp = lineA; lineA = lineB; lineB = tmp; }
+    } else {
+      lineA = lane.label.toUpperCase();
+    }
+
+    bands += `<g class="arc-lbl" style="--gc:${lane.color}">
+      <path d="${wedgeD(LABEL_BAND_IN, LABEL_BAND_OUT, a0, a1, laf)}"
+            fill="${lane.color}" opacity="${bandOpacity}" />
+      <text class="arc-lbl-text"><textPath href="#${pid}a" startOffset="50%" text-anchor="middle">${escapeHtml(lineA)}</textPath></text>
+      ${lineB ? `<text class="arc-lbl-text"><textPath href="#${pid}b" startOffset="50%" text-anchor="middle">${escapeHtml(lineB)}</textPath></text>` : ""}
+      <title>${escapeHtml(lane.label)} (${lane.products.length})</title>
+    </g>`;
+  });
+
+  for (const obj of allItems) {
+    const { p, lane, angle } = obj;
+    const ix = CX + ITEM_R * Math.cos(angle);
+    const iy = CY + ITEM_R * Math.sin(angle);
+    const rotDeg = (angle * 180) / Math.PI;
+    const textFlip = Math.cos(angle) < -0.08;
+    const maxChars = 28;
+    const label = p.label.length > maxChars ? p.label.slice(0, maxChars - 1) + "…" : p.label;
+    const cls = inodeClasses(p);
+
+    spokes += `<line class="spoke ${cls.includes("is-dimmed") ? "is-dimmed" : ""} ${cls.includes("is-active") || cls.includes("is-highlighted") || cls.includes("is-query-hit") ? "is-lit" : ""}"
+      x1="${CX + SPOKE_START * Math.cos(angle)}"
+      y1="${CY + SPOKE_START * Math.sin(angle)}"
+      x2="${ix - 14 * Math.cos(angle)}"
+      y2="${iy - 14 * Math.sin(angle)}"
+      stroke="${lane.color}" />`;
+
+    items += `<g class="${cls}" data-id="${escapeHtml(p.id)}" style="--ic:${lane.color}"
+      transform="translate(${ix},${iy}) rotate(${textFlip ? rotDeg + 180 : rotDeg})"
+      role="button" tabindex="0" aria-label="${escapeHtml(p.label)}">
+      <rect x="-110" y="-12" width="220" height="24" fill="transparent" />
+      <text class="fg" y="4">${escapeHtml(label)}</text>
+      <title>${escapeHtml(p.label)}${p.status && p.status !== "ga" ? ` · ${p.status}` : ""}</title>
+    </g>`;
+  }
+
+  const hubCls = hub ? inodeClasses(hub).replace("inode", "hub") : "hub";
+  const productCount = allItems.length;
+  const laneCount = lanes.filter((l) => l.products.length).length;
+
+  const hubNode = hub
+    ? `
+    <g class="${hubCls}" data-id="${escapeHtml(hub.id)}" style="--hc:${hubColor}"
+       transform="translate(${CX},${CY})" role="button" tabindex="0"
+       aria-label="${escapeHtml(hub.label)}">
+      <circle class="hc" r="${R_HUB}" />
+      <text class="hub-ibm" y="-28">IBM Cloud</text>
+      <text class="hub-nm" y="8">PowerVS</text>
+      <text class="hub-st" y="36">${laneCount} lanes · ${productCount} services</text>
+      <title>${escapeHtml(hub.label)}</title>
+    </g>`
+    : "";
+
+  return `<div class="map-stage">
+    <svg class="synergy-map" viewBox="${-PAD} ${-PAD} ${VIEW + PAD * 2} ${VIEW + PAD * 2}"
+         role="img" aria-label="IBM Power Virtual Server Synergies Map — radial service map">
+      <defs>${defs}</defs>
+      <g class="g-wedges">${wedges}</g>
+      <g class="g-spokes">${spokes}</g>
+      <g class="g-items">${items}</g>
+      <g class="g-bands">${bands}</g>
+      <g class="g-hubs">${hubNode}</g>
+    </svg>
+  </div>`;
+}
+
+function bindMapNodeClicks(root) {
+  root.querySelectorAll("[data-id]").forEach((el) => {
+    const select = (e) => {
+      e.stopPropagation();
+      const id = el.dataset.id;
+      selectProduct(id);
+      document.getElementById("sidebar").classList.toggle("is-open", Boolean(state.selectedId));
+      applyMapHighlights();
+    };
+    el.addEventListener("click", select);
+    el.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        select(e);
+      }
+    });
+  });
+}
 
 function renderGridView() {
   const main = document.getElementById("main");
-  // Remove old grid area if present
   let grid = document.getElementById("grid-area");
   if (!grid) {
     grid = document.createElement("div");
     grid.id = "grid-area";
-    // Insert before sidebar
     const sidebar = document.getElementById("sidebar");
     main.insertBefore(grid, sidebar);
   }
-  grid.innerHTML = "";
-
-  // --- Left: OS column ---
-  const osCol = document.createElement("div");
-  osCol.className = "grid-os-col";
-
-  const osHeading = document.createElement("div");
-  osHeading.className = "grid-col-heading";
-  osHeading.textContent = "Operating System";
-  osCol.appendChild(osHeading);
-
-  const osBody = document.createElement("div");
-  osBody.className = "grid-os-body";
-
-  const ALL_OS = [
-    { id: "aix",   label: "AIX",       color: "#3ddbd9", nodeId: "os_aix"   },
-    { id: "ibmi",  label: "IBM i",     color: "#4589ff", nodeId: "os_ibmi"  },
-    { id: "linux", label: "Linux",     color: "#42be65", nodeId: "os_linux" },
-    { id: "ocp",   label: "OpenShift", color: "#ff832b", nodeId: "os_ocp"   },
-  ];
-
-  ALL_OS.forEach(({ id, label, color, nodeId }) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "grid-os-btn";
-    btn.dataset.os = id;
-    btn.style.setProperty("--os-color", color);
-    btn.setAttribute("aria-pressed", state.osFilter === id ? "true" : "false");
-    if (state.osFilter === id) btn.classList.add("is-active");
-    btn.textContent = label;
-    btn.addEventListener("click", () => {
-      const toggling = state.osFilter === id;
-      state.osFilter = toggling ? null : id;
-      // Select the OS product node to open its detail in the sidebar
-      state.selectedId = toggling ? null : nodeId;
-      applyGridHighlights();
-      renderSidebar();
-      // Show/hide sidebar panel based on selection
-      document.getElementById("sidebar").classList.toggle("is-open", !toggling);
-      // Sync the OS chips in the header bar too
-      renderOsFilter();
-    });
-    osBody.appendChild(btn);
-  });
-
-  osCol.appendChild(osBody);
-  grid.appendChild(osCol);
-
-  // --- Right: integration columns ---
-  const integCols = document.createElement("div");
-  integCols.className = "grid-integ-cols";
-
-  GRID_INTEGRATION_CATS.forEach((catId) => {
-    const cat = state.categories.find((c) => c.id === catId);
-    if (!cat) return;
-    const play = Object.values(state.plays).find((p) => p.cat === catId);
-    const products = state.products.filter((p) => p.cat === catId);
-    if (products.length === 0) return;
-
-    const col = document.createElement("div");
-    col.className = "grid-cat-col";
-    col.dataset.cat = catId;
-
-    const heading = document.createElement("div");
-    heading.className = "grid-col-heading";
-    if (play) {
-      heading.style.setProperty("--col-color", `var(--play-${play.id})`);
-    }
-    heading.innerHTML = `<span class="grid-col-dot" style="background:var(--col-color)"></span>${escapeHtml(cat.label)}`;
-    col.appendChild(heading);
-
-    const body = document.createElement("div");
-    body.className = "grid-col-body";
-
-    products.forEach((product) => {
-      const card = document.createElement("div");
-      card.className = "grid-card";
-      card.dataset.id = product.id;
-      card.dataset.cat = catId;
-      if (play) card.style.setProperty("--card-color", `var(--play-${play.id})`);
-
-      const name = document.createElement("div");
-      name.className = "grid-card-name";
-      name.textContent = product.label;
-      card.appendChild(name);
-
-      if (product.status === "partner") {
-        const badge = document.createElement("span");
-        badge.className = "grid-card-badge";
-        badge.textContent = "Partner";
-        card.appendChild(badge);
-      }
-      if (product.status === "restricted") {
-        const badge = document.createElement("span");
-        badge.className = "grid-card-badge is-restricted";
-        badge.textContent = "Existing clients";
-        card.appendChild(badge);
-      }
-
-      // Show which OSes this card supports as mini pills
-      if (product.os && product.os.length > 0) {
-        const osPills = document.createElement("div");
-        osPills.className = "grid-card-os";
-        const OS_COLOR = { aix: "#3ddbd9", ibmi: "#4589ff", linux: "#42be65", ocp: "#ff832b" };
-        const OS_SHORT = { aix: "AIX", ibmi: "i", linux: "Lin", ocp: "OCP" };
-        product.os.forEach((o) => {
-          const pip = document.createElement("span");
-          pip.className = "grid-card-os-pip";
-          pip.style.color = OS_COLOR[o] || "currentColor";
-          pip.style.borderColor = OS_COLOR[o] || "currentColor";
-          pip.textContent = OS_SHORT[o] || o;
-          osPills.appendChild(pip);
-        });
-        card.appendChild(osPills);
-      }
-
-      card.addEventListener("click", () => {
-        selectProduct(product.id);
-        document.getElementById("sidebar").classList.add("is-open");
-      });
-      body.appendChild(card);
-    });
-
-    col.appendChild(body);
-    integCols.appendChild(col);
-  });
-
-  grid.appendChild(integCols);
-  applyGridHighlights();
+  grid.innerHTML = buildRadialSvg();
+  bindMapNodeClicks(grid);
 }
 
-function applyGridHighlights() {
+function applyMapHighlights() {
   const grid = document.getElementById("grid-area");
-  if (!grid) return;
+  if (!grid || state.viewMode !== "grid") return;
+  // Re-render SVG so inode/spoke classes reflect current selection/filters
+  grid.innerHTML = buildRadialSvg();
+  bindMapNodeClicks(grid);
+}
 
-  const activeOs = state.osFilter;
+// ---------------------------------------------------------------------------
+// Architecture view — PowerVS + IBM Cloud hybrid connectivity
+// ---------------------------------------------------------------------------
+
+const ARCH_ICONS = {
+  user: '<path d="M16,4a5,5,0,1,1-5,5,5,5,0,0,1,5-5m0-2a7,7,0,1,0,7,7A7,7,0,0,0,16,2Z"/><path d="M16,18c-6.08,0-11,3.14-11,7v3H27V25C27,21.14,22.08,18,16,18Z"/>',
+  internet: '<path d="M16,2A14,14,0,1,0,30,16,14,14,0,0,0,16,2Zm0,2a12,12,0,0,1,0,24V4Z"/><path d="M16,4c3.3,0,6,5.4,6,12s-2.7,12-6,12S10,22.6,10,16,12.7,4,16,4Z" opacity=".5"/><path d="M4,15H28v2H4z"/><path d="M4,10H28v2H4z" opacity=".6"/><path d="M4,20H28v2H4z" opacity=".6"/>',
+  enterprise: '<path d="M28,30H4V2H28ZM6,28H26V4H6Z"/><path d="M10,8h4v4H10zm8,0h4v4H18zM10,16h4v4H10zm8,0h4v4H18zM10,22h12v2H10z"/>',
+  direct_link: '<path d="M10,16a6,6,0,0,1,6-6h4V8H16a8,8,0,0,0,0,16h4V22H16A6,6,0,0,1,10,16Z"/><path d="M22,8H18v2h4a6,6,0,0,1,0,12H18v2h4a8,8,0,0,0,0-16Z"/><path d="M12,15H20v2H12z"/>',
+  vpn: '<path d="M24,14H22V8A6,6,0,0,0,10,8v6H8a2,2,0,0,0-2,2V28a2,2,0,0,0,2,2H24a2,2,0,0,0,2-2V16A2,2,0,0,0,24,14ZM12,8a4,4,0,0,1,8,0v6H12ZM24,28H8V16H24Z"/>',
+  tgw: '<path d="M16,2,3,9.5v13L16,30l13-7.5v-13ZM5,10.7,16,4.3,27,10.7V21.3L16,27.7,5,21.3Z"/><circle cx="16" cy="16" r="3"/>',
+  vpc: '<path d="M26,14a6,6,0,0,0-5.69-4.08A8,8,0,0,0,5,15a6,6,0,0,0,1,11.92H26A5,5,0,0,0,26,14Z"/>',
+  nlb: '<path d="M4,6H28V8H4zm0,8H28v2H4zm0,8H28v2H4z"/><circle cx="10" cy="7" r="2"/><circle cx="16" cy="15" r="2"/><circle cx="22" cy="23" r="2"/>',
+  public_gw: '<path d="M16,2A14,14,0,1,0,30,16,14,14,0,0,0,16,2Zm6,15H17v5H15V17H10V15h5V10h2v5h5Z"/>',
+  os: '<path d="M16,2A14,14,0,1,0,30,16,14,14,0,0,0,16,2Zm0,26A12,12,0,1,1,28,16,12,12,0,0,1,16,28Z"/><path d="M16,8v8l6,3.5"/>',
+  storage: '<path d="M28,10V6a2,2,0,0,0-2-2H6A2,2,0,0,0,4,6v4Zm0,2H4v6H28Zm0,8H4v6a2,2,0,0,0,2,2H26a2,2,0,0,0,2-2Z"/>',
+  nsg: '<path d="M16,2,4,8v8c0,7.2,5.3,13.9,12,15.7C22.7,29.9,28,23.2,28,16V8ZM26,16c0,5.7-4,11.1-10,12.7C10,27.1,6,21.7,6,16V9.3L16,4.4l10,4.9Z"/>',
+  key: '<path d="M21,2a7,7,0,0,0-6.93,8H2v6H4v4H2v6H14.07A7,7,0,1,0,21,2Zm0,12a5,5,0,1,1,5-5A5,5,0,0,1,21,14Z"/>',
+  logs: '<path d="M26,4H6A2,2,0,0,0,4,6V26a2,2,0,0,0,2,2H26a2,2,0,0,0,2-2V6A2,2,0,0,0,26,4ZM6,6H26V11H6ZM6,26V13H26V26Z"/>',
+  scc: '<path d="M16,2,4,6V16c0,7.5,5.2,14.4,12,16,6.8-1.6,12-8.5,12-16V6ZM26,16c0,5.9-4,11.4-10,13-6-1.6-10-7.1-10-13V7.5L16,4.3l10,3.2Z"/>',
+  powervs: '<path d="M16,2A14,14,0,1,0,30,16,14,14,0,0,0,16,2Zm0,26A12,12,0,1,1,28,16,12,12,0,0,1,16,28Z"/><path d="M11,11h4l3,10h-3l-.6-2h-2.8L11,21H8Zm2.1,6h1.8L14,14.2Zm7.4-6H24v2H22v8H20V13h-1.5Z"/>',
+  cos: '<path d="M26,14a6,6,0,0,0-5.69-4.08A8,8,0,0,0,5,15a6,6,0,0,0,1,11.92H26A5,5,0,0,0,26,14ZM8,20a2,2,0,1,1,2-2A2,2,0,0,1,8,20Zm8,0a2,2,0,1,1,2-2A2,2,0,0,1,16,20Zm8,0a2,2,0,1,1,2-2A2,2,0,0,1,24,20Z"/>',
+  default: '<path d="M16,2A14,14,0,1,0,30,16,14,14,0,0,0,16,2Zm0,26A12,12,0,1,1,28,16,12,12,0,0,1,16,28Z"/>',
+};
+
+const ARCH_REGISTRY = {
+  public_network: {
+    title: "Public Network (Consumer)",
+    items: [
+      { id: "arch_public_user", icon: "user", label: "User", color: "#0f62fe", desc: "End users and operators accessing PowerVS workloads over the Internet" },
+      { id: "arch_public_internet", icon: "internet", label: "Internet", color: "#0043ce", desc: "Public Internet transport for managed public and VPC-fronted paths" },
+    ],
+  },
+  enterprise_network: {
+    title: "Enterprise Network (Provider)",
+    items: [
+      { id: "arch_ent_users", icon: "user", label: "Enterprise Users", color: "#161616", desc: "Internal operators, SREs, and IBM i / AIX administrators" },
+      { id: "arch_ent_apps", icon: "enterprise", label: "Enterprise Apps", color: "#8a3ffc", desc: "On-premises systems of record and application tiers" },
+      { id: "arch_ent_data", icon: "storage", label: "Enterprise Data", color: "#0f62fe", desc: "On-premises databases, tape, and storage arrays" },
+    ],
+  },
+  powervs_workspace: {
+    title: "Power Virtual Server Workspace",
+    tag: "PER-enabled",
+    desc: "IBM Power LPARs (AIX, IBM i, Linux, OpenShift) with native storage tiers, NSGs, and VIOS-backed VLAN isolation.",
+    connOptionsTitle: "Secure Connection Options",
+    connOptions: [
+      { id: "cloud_direct_link", icon: "direct_link", label: "Direct Link 2.0", color: "#0072c3", type: "Private Dedicated", desc: "Dedicated private WAN into IBM Cloud; pairs with Transit Gateway for PowerVS" },
+      { id: "cloud_vpc_vpn", icon: "vpn", label: "VPC Site-to-Site VPN", color: "#da1e28", type: "IPsec / Secure", desc: "Encrypted IPsec tunnels via VPC VPN Gateway into the PowerVS path" },
+      { id: "cloud_transit_gateway", icon: "tgw", label: "Transit Gateway", color: "#6929c4", type: "Hub Fabric", desc: "Required hub for VPC ↔ PowerVS private routing" },
+    ],
+    zone: {
+      name: "Workspace Zone",
+      groups: [
+        {
+          name: "Operating Systems",
+          items: [
+            { id: "os_aix", icon: "os", label: "AIX", color: "#007d79", desc: "IBM AIX LPAR on PowerVS" },
+            { id: "os_ibmi", icon: "os", label: "IBM i", color: "#0f62fe", desc: "IBM i (AS/400) LPAR on PowerVS" },
+            { id: "os_linux", icon: "os", label: "Linux", color: "#198038", desc: "RHEL / SLES on Power" },
+            { id: "os_ocp", icon: "os", label: "OpenShift", color: "#ff832b", desc: "Red Hat OpenShift on Power" },
+          ],
+        },
+        {
+          name: "Storage",
+          items: [
+            { id: "storage_tier0", icon: "storage", label: "Tier 0", color: "#6929c4", desc: "Ultra-high IOPS block storage" },
+            { id: "storage_tier1", icon: "storage", label: "Tier 1", color: "#6929c4", desc: "High IOPS block storage" },
+            { id: "storage_tier3", icon: "storage", label: "Tier 3", color: "#6929c4", desc: "Standard IOPS block storage" },
+            { id: "storage_vpmem", icon: "storage", label: "vPMEM", color: "#6929c4", desc: "Virtual Persistent Memory" },
+          ],
+        },
+        {
+          name: "Security",
+          items: [
+            { id: "arch_pvs_nsg", icon: "nsg", label: "PowerVS NSG", color: "#9f1853", desc: "NIC-level Network Security Groups (PER workspaces)" },
+            { id: "powervs_offprem", icon: "powervs", label: "PowerVS", color: "#0f62fe", desc: "Power Virtual Server workspace hub" },
+          ],
+        },
+      ],
+    },
+  },
+  companion_vpc: {
+    title: "Companion / Transit VPC",
+    tag: "Public & Private Edge",
+    desc: "VPC used as the internet on-ramp and secure edge for PowerVS (NLB routing mode, Public Gateway, VPN termination).",
+    connOptionsTitle: "Public Connection Options",
+    connOptions: [
+      { id: "cloud_vpc", icon: "vpc", label: "IBM Cloud VPC", color: "#0072c3", type: "VPC Fabric", desc: "Companion VPC for public ingress/egress and VPN termination" },
+      { id: "arch_vpc_nlb", icon: "nlb", label: "NLB (Routing Mode)", color: "#ff832b", type: "Layer-4 Gateway", desc: "Network Load Balancer in routing mode as PowerVS internet on-ramp" },
+      { id: "arch_public_gw", icon: "public_gw", label: "Public Gateway", color: "#ff832b", type: "Outbound Egress", desc: "VPC Public Gateway for outbound-only internet access" },
+    ],
+    zone: {
+      name: "Zone 1",
+      groups: [
+        {
+          name: "Edge & Routing",
+          items: [
+            { id: "cloud_transit_gateway", icon: "tgw", label: "Transit Gateway", color: "#6929c4", desc: "Interconnects VPC, Direct Link, VPN, and PowerVS" },
+            { id: "cloud_vpc_vpn", icon: "vpn", label: "VPN Gateway", color: "#da1e28", desc: "Site-to-site / client VPN termination" },
+          ],
+        },
+      ],
+    },
+  },
+  cloud_services: [
+    {
+      group: "Platform Security",
+      items: [
+        { id: "cloud_key_protect", icon: "key", label: "Key Protect", color: "#da1e28", desc: "Customer-managed encryption keys for PowerVS volumes" },
+        { id: "cloud_scc", icon: "scc", label: "SCC", color: "#da1e28", desc: "Security and Compliance Center posture for PowerVS" },
+      ],
+    },
+    {
+      group: "Observability",
+      items: [
+        { id: "cloud_logs_monitoring", icon: "logs", label: "Logs & Monitoring", color: "#007d79", desc: "IBM Cloud Logs and Monitoring for PowerVS workloads" },
+      ],
+    },
+    {
+      group: "Object Storage",
+      items: [
+        { id: "storage_cos", icon: "cos", label: "Cloud Object Storage", color: "#0f62fe", desc: "COS for BRMS/ICC, backups, and image staging" },
+      ],
+    },
+  ],
+};
+
+function archIconSvg(icon) {
+  return ARCH_ICONS[icon] || ARCH_ICONS.default;
+}
+
+function renderArchNode(node, extraClasses = "") {
+  const p = productById(node.id);
+  const isSelected = state.archSelected === node.id;
   const q = state.query ? state.query.trim().toLowerCase() : "";
+  const isDimmed = Boolean(q && p && !matchesQuery(p, q));
+  const isQueryHit = Boolean(q && p && matchesQuery(p, q));
 
-  // When searching, find matched products and collect the OSes they support
-  let queryMatchIds = null;
-  let queryMatchOses = null;
-  if (q) {
-    const matched = state.products.filter((p) => matchesQuery(p, q));
-    queryMatchIds = new Set(matched.map((p) => p.id));
-    queryMatchOses = new Set(matched.flatMap((p) => p.os || []));
+  const classes = [
+    "arch-node",
+    extraClasses,
+    isSelected ? "is-selected" : "",
+    isDimmed ? "is-dimmed" : "",
+    isQueryHit ? "is-query-hit" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  return `
+    <div class="${classes}"
+         data-id="${escapeHtml(node.id)}"
+         data-arch-label="${escapeHtml(node.label)}"
+         data-arch-desc="${escapeHtml(node.desc || "")}"
+         tabindex="0"
+         role="button"
+         aria-label="${escapeHtml(node.label)}"
+         title="${escapeHtml(node.label)}${node.desc ? `: ${escapeHtml(node.desc)}` : ""}"
+         style="--arch-color:${node.color || "#0f62fe"}">
+      <div class="arch-node-icon-box" style="background-color:${node.color || "#0f62fe"}">
+        <svg class="arch-icon-svg" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" fill="currentColor">
+          ${archIconSvg(node.icon)}
+        </svg>
+      </div>
+      <div class="arch-node-label">${escapeHtml(node.label)}</div>
+      ${node.type ? `<div class="arch-node-type">${escapeHtml(node.type)}</div>` : ""}
+    </div>`;
+}
+
+function renderArchitectureHtml() {
+  const reg = ARCH_REGISTRY;
+  let html = `<div class="arch-view-wrapper">`;
+
+  html += `
+    <div class="arch-top-bar">
+      <div class="arch-top-title">
+        <svg class="arch-title-icon" viewBox="0 0 32 32" width="20" height="20" fill="currentColor">
+          <path d="M16,2A14,14,0,1,0,30,16,14,14,0,0,0,16,2Zm0,26A12,12,0,1,1,28,16,12,12,0,0,1,16,28Z"/>
+        </svg>
+        <span>PowerVS + IBM Cloud Hybrid Connectivity Reference Architecture</span>
+      </div>
+      <div class="arch-traffic-legend">
+        <span class="arch-legend-note">Network Traffic (All TLS 1.2+):</span>
+        <span class="arch-traffic-pill pill-public"><span class="pill-dot"></span>Public</span>
+        <span class="arch-traffic-pill pill-private"><span class="pill-dot"></span>Private</span>
+        <span class="arch-traffic-pill pill-secure"><span class="pill-dot"></span>Secure / VPN</span>
+      </div>
+    </div>`;
+
+  html += `<div class="arch-diagram-grid">`;
+
+  html += `
+    <div class="arch-col arch-col-consumer">
+      <div class="arch-col-header">
+        <div class="arch-col-title">${escapeHtml(reg.public_network.title)}</div>
+      </div>
+      <div class="arch-col-body arch-col-consumer-body">
+        <div class="arch-consumer-flow">
+          ${renderArchNode(reg.public_network.items[0], "arch-consumer-node")}
+          <div class="arch-v-line"></div>
+          ${renderArchNode(reg.public_network.items[1], "arch-consumer-node")}
+        </div>
+      </div>
+    </div>`;
+
+  html += `
+    <div class="arch-col arch-col-cloud">
+      <div class="arch-region-box">
+        <div class="arch-region-header">
+          <span class="arch-cloud-brand">IBM Cloud</span>
+          <span class="arch-region-label">Region (PowerVS + VPC)</span>
+        </div>
+        <div class="arch-vpcs-wrapper">
+
+          <div class="arch-vpc-card arch-vpc-mgmt">
+            <div class="arch-vpc-header">
+              <div class="arch-vpc-title-row">
+                <span class="arch-vpc-title">${escapeHtml(reg.powervs_workspace.title)}</span>
+                <span class="arch-vpc-badge mgmt-badge">${escapeHtml(reg.powervs_workspace.tag)}</span>
+              </div>
+              <div class="arch-vpc-desc">${escapeHtml(reg.powervs_workspace.desc)}</div>
+            </div>
+            <div class="arch-conn-options-bar secure-options-bar">
+              <div class="arch-conn-options-title">${escapeHtml(reg.powervs_workspace.connOptionsTitle)}</div>
+              <div class="arch-conn-options-grid">
+                ${reg.powervs_workspace.connOptions.map((opt) => renderArchNode(opt, "arch-conn-node")).join("")}
+              </div>
+            </div>
+            <div class="arch-zone-box">
+              <div class="arch-zone-title">${escapeHtml(reg.powervs_workspace.zone.name)}</div>
+              <div class="arch-acls-grid">
+                ${reg.powervs_workspace.zone.groups
+                  .map(
+                    (grp) => `
+                  <div class="arch-acl-block">
+                    <div class="arch-acl-header"><span class="arch-acl-name">${escapeHtml(grp.name)}</span></div>
+                    <div class="arch-acl-items">
+                      ${grp.items.map((item) => renderArchNode(item)).join("")}
+                    </div>
+                  </div>`
+                  )
+                  .join("")}
+              </div>
+            </div>
+          </div>
+
+          <div class="arch-vpc-card arch-vpc-workload">
+            <div class="arch-vpc-header">
+              <div class="arch-vpc-title-row">
+                <span class="arch-vpc-title">${escapeHtml(reg.companion_vpc.title)}</span>
+                <span class="arch-vpc-badge workload-badge">${escapeHtml(reg.companion_vpc.tag)}</span>
+              </div>
+              <div class="arch-vpc-desc">${escapeHtml(reg.companion_vpc.desc)}</div>
+            </div>
+            <div class="arch-conn-options-bar public-options-bar">
+              <div class="arch-conn-options-title">${escapeHtml(reg.companion_vpc.connOptionsTitle)}</div>
+              <div class="arch-conn-options-grid">
+                ${reg.companion_vpc.connOptions.map((opt) => renderArchNode(opt, "arch-conn-node")).join("")}
+              </div>
+            </div>
+            <div class="arch-zone-box">
+              <div class="arch-zone-title">${escapeHtml(reg.companion_vpc.zone.name)}</div>
+              <div class="arch-acls-grid">
+                ${reg.companion_vpc.zone.groups
+                  .map(
+                    (grp) => `
+                  <div class="arch-acl-block">
+                    <div class="arch-acl-header"><span class="arch-acl-name">${escapeHtml(grp.name)}</span></div>
+                    <div class="arch-acl-items">
+                      ${grp.items.map((item) => renderArchNode(item)).join("")}
+                    </div>
+                  </div>`
+                  )
+                  .join("")}
+              </div>
+            </div>
+          </div>
+
+          <div class="arch-tgw-banner">
+            <div class="arch-tgw-badge">
+              ${renderArchNode(
+                {
+                  id: "cloud_transit_gateway",
+                  icon: "tgw",
+                  label: "Transit Gateway",
+                  color: "#0072c3",
+                  desc: "Interconnects PowerVS, companion VPC, Direct Link, and VPN",
+                },
+                "arch-tgw-node"
+              )}
+            </div>
+            <div class="arch-tgw-text">
+              <span class="arch-tgw-title">Global Backbone Interconnect</span>
+              <span class="arch-tgw-desc">Private PowerVS ↔ VPC routing, Direct Link aggregation, and VPN hub attachment</span>
+            </div>
+          </div>
+
+          <div class="arch-cloud-services-box">
+            <div class="arch-cloud-services-header">
+              <span>IBM Cloud Platform Services</span>
+            </div>
+            <div class="arch-services-grid">
+              ${reg.cloud_services
+                .map(
+                  (group) => `
+                <div class="arch-service-group">
+                  <div class="arch-service-group-title">${escapeHtml(group.group)}</div>
+                  <div class="arch-service-group-items">
+                    ${group.items.map((item) => renderArchNode(item, "arch-service-node")).join("")}
+                  </div>
+                </div>`
+                )
+                .join("")}
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>`;
+
+  html += `
+    <div class="arch-col arch-col-provider">
+      <div class="arch-col-header">
+        <div class="arch-col-title">${escapeHtml(reg.enterprise_network.title)}</div>
+      </div>
+      <div class="arch-col-body arch-col-provider-body">
+        <div class="arch-provider-flow">
+          ${reg.enterprise_network.items
+            .map(
+              (item, idx) => `
+            ${renderArchNode(item, "arch-provider-node")}
+            ${idx < reg.enterprise_network.items.length - 1 ? '<div class="arch-v-line"></div>' : ""}
+          `
+            )
+            .join("")}
+        </div>
+      </div>
+    </div>`;
+
+  html += `</div></div>`;
+  return html;
+}
+
+function renderArchSidebar(nodeId, label, desc) {
+  const product = productById(nodeId);
+  if (product) {
+    state.selectedId = nodeId;
+    renderSidebar();
+    return;
   }
+  state.selectedId = null;
+  els.sidebar.innerHTML = `
+    <div class="sb-lane-tag" style="background:var(--play-0)">Architecture</div>
+    <div class="sb-title">${escapeHtml(label || nodeId)}</div>
+    <div class="sb-section">
+      <div class="sb-section-title">Overview</div>
+      <p class="sb-desc">${escapeHtml(desc || "No additional detail for this architecture node.")}</p>
+    </div>
+  `;
+}
 
-  // Update OS button highlight states
-  grid.querySelectorAll(".grid-os-btn").forEach((btn) => {
-    const osId = btn.dataset.os;
-    // Active = toggled on via click
-    const isActive = osId === activeOs;
-    btn.classList.toggle("is-active", isActive);
-    btn.setAttribute("aria-pressed", isActive ? "true" : "false");
-    // Query hit = one of the matched products supports this OS
-    const isQueryHit = Boolean(q && queryMatchOses && queryMatchOses.has(osId));
-    btn.classList.toggle("is-query-hit", isQueryHit);
-    btn.classList.toggle("is-dimmed", Boolean(q && !isQueryHit));
+function bindArchitectureClicks(root) {
+  root.querySelectorAll(".arch-node[data-id]").forEach((el) => {
+    const handle = (e) => {
+      e.stopPropagation();
+      const id = el.dataset.id;
+      state.archSelected = state.archSelected === id ? null : id;
+      if (state.archSelected) {
+        renderArchSidebar(id, el.dataset.archLabel, el.dataset.archDesc);
+        document.getElementById("sidebar").classList.add("is-open");
+      } else {
+        state.selectedId = null;
+        renderSidebar();
+        document.getElementById("sidebar").classList.remove("is-open");
+      }
+      // Refresh selection styles without losing scroll position by toggling classes
+      root.querySelectorAll(".arch-node").forEach((n) => {
+        n.classList.toggle("is-selected", n.dataset.id === state.archSelected);
+      });
+    };
+    el.addEventListener("click", handle);
+    el.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        handle(e);
+      }
+    });
   });
+}
 
-  // Update card highlight states
-  grid.querySelectorAll(".grid-card").forEach((card) => {
-    const id = card.dataset.id;
-    const product = productById(id);
-    if (!product) return;
-
-    if (q) {
-      // Search mode: highlight matched cards, dim everything else
-      const isHit = queryMatchIds.has(id);
-      card.classList.toggle("is-highlighted", isHit);
-      card.classList.toggle("is-dimmed", !isHit);
-      card.classList.toggle("is-query-hit", isHit);
-    } else {
-      // OS filter mode (or idle)
-      card.classList.remove("is-query-hit");
-      const matches = !activeOs || productMatchesOs(product, activeOs);
-      card.classList.toggle("is-highlighted", Boolean(activeOs && matches));
-      card.classList.toggle("is-dimmed", Boolean(activeOs && !matches));
-    }
-  });
+function renderArchitectureView() {
+  const main = document.getElementById("main");
+  let area = document.getElementById("arch-area");
+  if (!area) {
+    area = document.createElement("div");
+    area.id = "arch-area";
+    const sidebar = document.getElementById("sidebar");
+    main.insertBefore(area, sidebar);
+  }
+  area.innerHTML = renderArchitectureHtml();
+  bindArchitectureClicks(area);
 }
 
 function renderFooter() {
@@ -678,12 +1155,14 @@ function bindChrome() {
     state.laneFilter = null;
     state.osFilter = null;
     state.netSelected = null;
+    state.archSelected = null;
     renderLegend();
     renderOsFilter();
     renderSidebar();
     document.getElementById("sidebar").classList.remove("is-open");
-    if (state.viewMode === "grid") applyGridHighlights();
+    if (state.viewMode === "grid") applyMapHighlights();
     if (state.viewMode === "network") applyNetworkHighlights();
+    if (state.viewMode === "architecture") renderArchitectureView();
   });
 
   els.search.addEventListener("input", () => {
@@ -697,7 +1176,8 @@ function bindChrome() {
     } else {
       els.searchCount.hidden = true;
     }
-    if (state.viewMode === "grid") applyGridHighlights();
+    if (state.viewMode === "grid") applyMapHighlights();
+    if (state.viewMode === "architecture") renderArchitectureView();
   });
 
   els.searchClear.addEventListener("click", () => {
@@ -705,175 +1185,9 @@ function bindChrome() {
     state.query = "";
     els.searchClear.classList.remove("is-visible");
     els.searchCount.hidden = true;
-    if (state.viewMode === "grid") applyGridHighlights();
+    if (state.viewMode === "grid") applyMapHighlights();
+    if (state.viewMode === "architecture") renderArchitectureView();
     els.search.focus();
-  });
-}
-
-// ---------------------------------------------------------------------------
-// Matrix view — OS × Integration columns, no lines
-// ---------------------------------------------------------------------------
-//
-// Full-width view. Left column = OS selectors. Right = integration categories
-// rendered as columns of cards. Clicking an OS highlights supported cards and
-// dims unsupported ones. No sidebar, no lines — pure visual matrix.
-// ---------------------------------------------------------------------------
-
-const MATRIX_OS = [
-  { id: "aix",   label: "AIX",       color: "#3ddbd9" },
-  { id: "ibmi",  label: "IBM i",     color: "#4589ff" },
-  { id: "linux", label: "Linux",     color: "#42be65" },
-  { id: "ocp",   label: "OpenShift", color: "#ff832b" },
-];
-
-function renderMatrixView() {
-  const main = document.getElementById("main");
-  let area = document.getElementById("matrix-area");
-  if (!area) {
-    area = document.createElement("div");
-    area.id = "matrix-area";
-    const sidebar = document.getElementById("sidebar");
-    main.insertBefore(area, sidebar);
-  }
-  area.innerHTML = "";
-
-  // --- Left: OS selector column ---
-  const osCol = document.createElement("div");
-  osCol.className = "matrix-os-col";
-
-  const osHeading = document.createElement("div");
-  osHeading.className = "matrix-col-heading";
-  osHeading.textContent = "Operating System";
-  osCol.appendChild(osHeading);
-
-  const osBody = document.createElement("div");
-  osBody.className = "matrix-os-body";
-
-  MATRIX_OS.forEach(({ id, label, color }) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "matrix-os-btn";
-    btn.dataset.os = id;
-    btn.style.setProperty("--os-color", color);
-    if (state.matrixOs === id) btn.classList.add("is-active");
-    btn.setAttribute("aria-pressed", state.matrixOs === id ? "true" : "false");
-
-    const swatch = document.createElement("span");
-    swatch.className = "matrix-os-swatch";
-    btn.appendChild(swatch);
-
-    const text = document.createElement("span");
-    text.textContent = label;
-    btn.appendChild(text);
-
-    const count = document.createElement("span");
-    count.className = "matrix-os-count";
-    const n = state.products.filter(
-      (p) => GRID_INTEGRATION_CATS.includes(p.cat) && productMatchesOs(p, id) && (p.os && p.os.length > 0)
-    ).length;
-    count.textContent = n;
-    btn.appendChild(count);
-
-    btn.addEventListener("click", () => {
-      state.matrixOs = state.matrixOs === id ? null : id;
-      applyMatrixHighlights();
-    });
-    osBody.appendChild(btn);
-  });
-
-  osCol.appendChild(osBody);
-  area.appendChild(osCol);
-
-  // --- Right: integration columns ---
-  const integCols = document.createElement("div");
-  integCols.className = "matrix-integ-cols";
-
-  GRID_INTEGRATION_CATS.forEach((catId) => {
-    const cat = state.categories.find((c) => c.id === catId);
-    if (!cat) return;
-    const play = Object.values(state.plays).find((p) => p.cat === catId);
-    const products = state.products.filter((p) => p.cat === catId);
-    if (products.length === 0) return;
-
-    const col = document.createElement("div");
-    col.className = "matrix-cat-col";
-    col.dataset.cat = catId;
-
-    const heading = document.createElement("div");
-    heading.className = "matrix-col-heading";
-    if (play) heading.style.setProperty("--col-color", `var(--play-${play.id})`);
-    heading.innerHTML = `<span class="matrix-col-dot" style="background:var(--col-color)"></span>${escapeHtml(cat.label)}`;
-    col.appendChild(heading);
-
-    const body = document.createElement("div");
-    body.className = "matrix-col-body";
-
-    products.forEach((product) => {
-      const card = document.createElement("div");
-      card.className = "matrix-card";
-      card.dataset.id = product.id;
-      if (play) card.style.setProperty("--card-color", `var(--play-${play.id})`);
-
-      const name = document.createElement("div");
-      name.className = "matrix-card-name";
-      name.textContent = product.label;
-      card.appendChild(name);
-
-      // OS support pips
-      if (product.os && product.os.length > 0) {
-        const osPips = document.createElement("div");
-        osPips.className = "matrix-card-os";
-        const OS_COLOR = { aix: "#3ddbd9", ibmi: "#4589ff", linux: "#42be65", ocp: "#ff832b" };
-        const OS_SHORT = { aix: "AIX", ibmi: "i", linux: "Lin", ocp: "OCP" };
-        product.os.forEach((o) => {
-          const pip = document.createElement("span");
-          pip.className = "matrix-card-os-pip";
-          pip.style.color = OS_COLOR[o] || "currentColor";
-          pip.style.borderColor = OS_COLOR[o] || "currentColor";
-          pip.dataset.os = o;
-          pip.textContent = OS_SHORT[o] || o;
-          osPips.appendChild(pip);
-        });
-        card.appendChild(osPips);
-      }
-
-      body.appendChild(card);
-    });
-
-    col.appendChild(body);
-    integCols.appendChild(col);
-  });
-
-  area.appendChild(integCols);
-  applyMatrixHighlights();
-}
-
-function applyMatrixHighlights() {
-  const area = document.getElementById("matrix-area");
-  if (!area) return;
-
-  const activeOs = state.matrixOs;
-
-  // Update OS button states
-  area.querySelectorAll(".matrix-os-btn").forEach((btn) => {
-    const isActive = btn.dataset.os === activeOs;
-    btn.classList.toggle("is-active", isActive);
-    btn.setAttribute("aria-pressed", isActive ? "true" : "false");
-  });
-
-  // Update card highlight states
-  area.querySelectorAll(".matrix-card").forEach((card) => {
-    const id = card.dataset.id;
-    const product = productById(id);
-    if (!product) return;
-    const matches = !activeOs || productMatchesOs(product, activeOs);
-    card.classList.toggle("is-highlighted", Boolean(activeOs && matches));
-    card.classList.toggle("is-dimmed", Boolean(activeOs && !matches));
-  });
-
-  // Highlight matching OS pips on cards
-  area.querySelectorAll(".matrix-card-os-pip").forEach((pip) => {
-    pip.classList.toggle("is-active-os", pip.dataset.os === activeOs);
   });
 }
 
@@ -1621,22 +1935,20 @@ async function load() {
   renderFooter();
   renderSidebar();
 
-  // Read initial view from URL hash (e.g. #availability, #network)
-  const initialView = VALID_VIEWS.has(location.hash.slice(1)) ? location.hash.slice(1) : "grid";
-  const main = document.getElementById("main");
-  main.classList.add(`is-${initialView === "grid" ? "grid" : initialView === "matrix" ? "matrix" : initialView === "availability" ? "avail" : "network"}-mode`);
-  if (initialView === "grid")         renderGridView();
-  else if (initialView === "matrix")  renderMatrixView();
-  else if (initialView === "availability") renderAvailabilityView();
-  else                                renderNetworkView();
+  // Read initial view from URL hash (e.g. #availability, #architecture)
+  const initialView = normalizeViewId(location.hash.slice(1));
+  state.viewMode = null; // force switchToView to render
+  switchToView(initialView);
 
   // Keep hash in sync when user navigates back/forward
   window.addEventListener("hashchange", () => {
-    const viewId = VALID_VIEWS.has(location.hash.slice(1)) ? location.hash.slice(1) : "grid";
-    switchToView(viewId);
+    switchToView(normalizeViewId(location.hash.slice(1)));
   });
 
-  if (els.footerHint) els.footerHint.textContent = "Grid: click an OS to highlight integrations · Network: click a node to trace the connection path · Availability: filter by machine type";
+  if (els.footerHint) {
+    els.footerHint.textContent =
+      "Map: click a hub or service · Architecture: hybrid connectivity · Network: trace a path · Availability: filter by machine type";
+  }
 }
 
 load().catch((err) => {
