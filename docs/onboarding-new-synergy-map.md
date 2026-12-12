@@ -198,7 +198,7 @@ For a VPC synergies map, here is a starting lane structure that mirrors the Powe
 | 2 | `networking` | Networking | Subnets · Security Groups · Network ACLs · Public Gateway · Floating IP · NLB · ALB |
 | 3 | `storage` | Storage | Block Storage · File Storage (Shares) · Cloud Object Storage |
 | 4 | `security` | Security & Compliance | Key Protect · HPCS · Security & Compliance Center · Secrets Manager · Flow Logs |
-| 5 | `connectivity` | Connectivity | Transit Gateway · Direct Link 2.0 · VPN Gateway · VPC Peering |
+| 5 | `connectivity` | Connectivity | Transit Gateway · Direct Link 2.0 · VPN Gateway |
 | 6 | `platform` | IBM Cloud Platform | IAM · Activity Tracker · Cloud Monitoring · Log Analysis · Container Registry |
 
 The hub node (`hub: true`) would be the VPC itself, connecting outward to every other lane.
