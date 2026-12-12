@@ -40,7 +40,7 @@
     "lane": "os",
     "status": "ga",
     "summary": "PowerVS deploys AIX 7.2 and 7.3 LPARs with dedicated or shared processor pools, automated remote restart, and cloud-init customization.",
-    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-aix-vm-creation",
+    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-operating-systems-powervs",
     "sellerNote": "Default enterprise UNIX platform for Oracle Database, SAP NetWeaver, and legacy custom enterprise applications."
   },
   {
@@ -51,7 +51,7 @@
     "lane": "os",
     "status": "ga",
     "summary": "PowerVS hosts IBM i 7.3, 7.4, and 7.5 instances with supported software tiers (P05-P30), LPP bundles, and Virtual Serial Numbers (VSN).",
-    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-ibmi-configure",
+    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-operating-systems-powervs",
     "sellerNote": "Zero-rewrite cloud migration for AS/400 and IBM i ERPs with full ISV software license protection via VSN."
   },
   {
@@ -62,7 +62,7 @@
     "lane": "os",
     "status": "ga",
     "summary": "PowerVS supports RHEL and SLES on ppc64le with Full Linux Subscription (FLS) proxy repository updates and SAP HANA certification.",
-    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-full-linux-subscription",
+    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-set-full-Linux",
     "sellerNote": "Premier choice for SAP HANA scale-up database instances requiring maximum memory bandwidth and up to SMT8 multi-threading."
   },
   {
@@ -84,7 +84,7 @@
     "lane": "os",
     "status": "ga",
     "summary": "Power11 hardware supports AIX 7.2 and 7.3 LPARs with next-generation AI acceleration and enhanced SMT capabilities.",
-    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-aix-vm-creation",
+    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-operating-systems-powervs",
     "sellerNote": "Recommended for new AIX deployments requiring the latest IBM Power architecture."
   },
   {
@@ -95,7 +95,7 @@
     "lane": "os",
     "status": "ga",
     "summary": "Power11 hardware supports IBM i 7.3, 7.4, and 7.5 instances with full software tier and VSN compatibility.",
-    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-ibmi-configure",
+    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-operating-systems-powervs",
     "sellerNote": "Future-proof IBM i deployments on the latest IBM Power architecture."
   },
   {
@@ -106,7 +106,7 @@
     "lane": "os",
     "status": "ga",
     "summary": "Power11 hardware supports RHEL and SLES Linux LPARs including SAP HANA and SAP NetWeaver certified configurations.",
-    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-linux-vm-creation",
+    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-operating-systems-powervs",
     "sellerNote": "Ideal for SAP and cloud-native Linux workloads on the latest Power generation."
   },
   {
@@ -128,7 +128,7 @@
     "lane": "os",
     "status": "ga",
     "summary": "Power10 hardware supports AIX 7.2 and 7.3 LPARs — the standard generation across all IBM Cloud data centers.",
-    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-aix-vm-creation",
+    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-operating-systems-powervs",
     "sellerNote": "Standard choice for AIX deployments across all PowerVS regions."
   },
   {
@@ -139,7 +139,7 @@
     "lane": "os",
     "status": "ga",
     "summary": "Power10 hardware supports IBM i 7.3, 7.4, and 7.5 instances with full LPP bundle and VSN support.",
-    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-ibmi-configure",
+    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-operating-systems-powervs",
     "sellerNote": "Standard IBM i platform for new cloud migrations and existing Power10 regions."
   },
   {
@@ -150,7 +150,7 @@
     "lane": "os",
     "status": "ga",
     "summary": "Power10 hardware supports RHEL and SLES Linux including SAP HANA certified profiles.",
-    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-linux-vm-creation",
+    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-operating-systems-powervs",
     "sellerNote": "Widely available across all IBM Cloud PowerVS data centers."
   },
   {
@@ -172,7 +172,7 @@
     "lane": "os",
     "status": "restricted",
     "summary": "Power9 hardware supports AIX 7.2 and 7.3 LPARs for existing clients only — new deployments should target Power10 or Power11.",
-    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-aix-vm-creation",
+    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-operating-systems-powervs",
     "sellerNote": "Available only for existing PowerVS clients grandfathered on Power9 capacity."
   },
   {
@@ -183,7 +183,7 @@
     "lane": "os",
     "status": "restricted",
     "summary": "Power9 hardware supports IBM i for existing clients only — new IBM i deployments require Power10 or Power11.",
-    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-ibmi-configure",
+    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-operating-systems-powervs",
     "sellerNote": "Restricted to existing Power9 clients. Guide prospects toward Power10/Power11."
   },
   {
@@ -194,7 +194,7 @@
     "lane": "os",
     "status": "restricted",
     "summary": "Power9 hardware supports Linux (RHEL/SLES) for existing clients only.",
-    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-linux-vm-creation",
+    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-operating-systems-powervs",
     "sellerNote": "Restricted to existing Power9 clients. New Linux deployments should use Power10 or Power11."
   },
 
@@ -315,9 +315,9 @@
     "mechanism": "flashcopy_api",
     "lane": "backups",
     "status": "ga",
-    "summary": "PowerVS storage controllers create instant crash-consistent volume snapshots and clones via API and UI orchestration.",
-    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-snapshot-clone",
-    "sellerNote": "Instant point-in-time volume protection and rapid sandbox environment spinning for test/QA."
+    "summary": "PowerVS creates point-in-time volume snapshots and volume clones using IBM FlashCopy. Snapshots can be created and managed through the GUI, API or CLI.",
+    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-snapshots-cloning",
+    "sellerNote": "Quiesce applications before taking a snapshot, and before a restore on a live instance. Cloning is a three-step process that takes a long time, so do not promise a fast clone for dev and test refreshes. Snapshots are charged at 30% of the regular storage rate; clones are charged for the target volume storage plus Global Replication Service costs."
   },
   {
     "from": "powervs_offprem",
@@ -327,7 +327,7 @@
     "lane": "backups",
     "status": "partner",
     "summary": "Veeam Agent for AIX connects to enterprise Veeam Backup & Replication infrastructure for hybrid backup governance.",
-    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-backup-strategies#veeam-aix",
+    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-additional-backup-strategies",
     "sellerNote": "Ideal when the client already standardizes on Veeam across their x86 virtualized estate."
   },
   {
@@ -338,7 +338,7 @@
     "lane": "replication",
     "status": "ga",
     "summary": "Global Replication Services (GRS) provides storage-level asynchronous cross-data-center replication (e.g. DAL13 to WDC04).",
-    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-global-replication-services",
+    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-getting-started-GRS",
     "sellerNote": "Hardware-level SAN replication with zero guest OS CPU overhead and multi-volume group consistency."
   },
   {
@@ -349,7 +349,7 @@
     "lane": "replication",
     "status": "ga",
     "summary": "PowerHA SystemMirror for AIX provides automated high-availability clustering and cross-site disaster recovery failover.",
-    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-ha-dr-mechanisms#powerha-aix",
+    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-ha-dr-on-cloud",
     "sellerNote": "Sub-minute automated application failover with Smart Assists for SAP, Oracle, and Db2."
   },
   {
@@ -360,7 +360,7 @@
     "lane": "replication",
     "status": "ga",
     "summary": "PowerHA for i uses Independent Auxiliary Storage Pools (IASP) and Geographic Mirroring for high availability and DR.",
-    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-ha-dr-mechanisms#powerha-ibmi",
+    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-ha-dr-on-cloud",
     "sellerNote": "Page-level storage clustering beneath the IBM i OS without application journaling overhead."
   },
   {
@@ -393,7 +393,7 @@
     "lane": "migration",
     "status": "partner",
     "summary": "FalconStor StorSafe VTL replicates on-prem tape backup repositories into PowerVS VTL for fast, low-downtime cutovers.",
-    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-falconstor-vtl",
+    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-migration-strategies-managed-thirdparty",
     "sellerNote": "Enables pre-seeding of large multi-terabyte IBM i / AIX environments with minimal final downtime."
   },
   {
@@ -404,7 +404,7 @@
     "lane": "migration",
     "status": "ga",
     "summary": "Save on-premises IBM i libraries to Cloud Object Storage with BRMS/ICC and restore directly onto PowerVS instances.",
-    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-ibmi-migration-brms-icc",
+    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-migration-strategies-power",
     "sellerNote": "Zero additional software licensing cost migration path for IBM i estates."
   },
   {
@@ -415,7 +415,7 @@
     "lane": "migration",
     "status": "ga",
     "summary": "Capture on-premises AIX mksysb rootvg images, stage in COS, and deploy identical replacement instances in PowerVS.",
-    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-migrating-mksysb",
+    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-restoring-aix-mksysb-image",
     "sellerNote": "Guarantees 100% operational fidelity for existing AIX system configurations and kernel tunings."
   },
   {
@@ -547,7 +547,7 @@
     "lane": "migration",
     "status": "ga",
     "summary": "On-premises IBM i saves libraries directly to a COS bucket, which is then mounted and restored on PowerVS.",
-    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-ibmi-migration-brms-icc",
+    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-migration-strategies-power",
     "sellerNote": "Encrypted cloud staging repository for frictionless IBM i migration."
   },
   {
@@ -558,7 +558,7 @@
     "lane": "migration",
     "status": "ga",
     "summary": "AIX mksysb image files staged in Cloud Object Storage are imported directly into the PowerVS custom boot image catalog.",
-    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-migrating-mksysb",
+    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-restoring-aix-mksysb-image",
     "sellerNote": "Direct boot image ingestion from encrypted COS object URLs."
   },
   {
@@ -712,7 +712,7 @@
     "lane": "backups",
     "status": "partner",
     "summary": "Veeam Agent for AIX installs on AIX LPARs and reports to Veeam Backup & Replication for unified backup policy governance.",
-    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-backup-strategies#veeam-aix",
+    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-additional-backup-strategies",
     "sellerNote": "Best fit when the client already standardizes on Veeam across their x86 hybrid estate."
   },
   {
@@ -723,7 +723,7 @@
     "lane": "replication",
     "status": "ga",
     "summary": "PowerHA SystemMirror cluster agents run on paired AIX LPARs, monitoring heartbeats and orchestrating IP takeover on failure.",
-    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-ha-dr-mechanisms#powerha-aix",
+    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-ha-dr-on-cloud",
     "sellerNote": "Sub-minute automated failover with Smart Assists for SAP, Oracle, and Db2 on AIX."
   },
   {
@@ -734,7 +734,7 @@
     "lane": "replication",
     "status": "ga",
     "summary": "PowerHA for i Geographic Mirroring replicates IBM i IASPs between two PowerVS instances at page level.",
-    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-ha-dr-mechanisms#powerha-ibmi",
+    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-ha-dr-on-cloud",
     "sellerNote": "Page-level storage clustering beneath the IBM i OS — no application journaling overhead."
   },
   {
@@ -778,7 +778,7 @@
     "lane": "migration",
     "status": "partner",
     "summary": "FalconStor VTL pre-seeds AIX rootvg and data volume saves from on-premises tape repositories into PowerVS for low-downtime cutover.",
-    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-falconstor-vtl",
+    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-migration-strategies-managed-thirdparty",
     "sellerNote": "Compresses AIX migration cutover windows by seeding 99% of data before final maintenance window."
   },
   {
@@ -789,7 +789,7 @@
     "lane": "migration",
     "status": "partner",
     "summary": "FalconStor VTL pre-seeds IBM i SAVLIB/SAVSYS saves from on-premises tape repositories into PowerVS for low-downtime cutover.",
-    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-falconstor-vtl",
+    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-migration-strategies-managed-thirdparty",
     "sellerNote": "Compresses IBM i migration cutover windows by seeding 99% of data before final maintenance window."
   },
   {
@@ -800,7 +800,7 @@
     "lane": "migration",
     "status": "ga",
     "summary": "On-premises IBM i libraries saved to COS via BRMS/ICC are restored directly onto the target PowerVS IBM i instance.",
-    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-ibmi-migration-brms-icc",
+    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-migration-strategies-power",
     "sellerNote": "Zero-cost migration path using native IBM i tooling — no additional software licenses needed."
   },
   {
@@ -811,7 +811,7 @@
     "lane": "migration",
     "status": "ga",
     "summary": "AIX mksysb rootvg images staged in COS are restored onto the target PowerVS AIX instance via NIM or direct image import.",
-    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-migrating-mksysb",
+    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-restoring-aix-mksysb-image",
     "sellerNote": "Guarantees 100% operational fidelity for existing AIX kernel tunings and installed software."
   },
   {
@@ -822,7 +822,7 @@
     "lane": "cloud_services",
     "status": "ga",
     "summary": "SCC Workload Protection integrates at the PowerVS workspace level via CSPM, and deploys host agents on AIX and Linux LPARs for continuous compliance and posture management.",
-    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-integrate-hpcs",
+    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-integrate-scc",
     "sellerNote": "CSPM is enabled by default in new PowerVS workspaces — highlight this to regulated-industry clients needing CIS, PCI, or DORA compliance automation on AIX and Linux."
   },
   {
