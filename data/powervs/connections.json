@@ -73,7 +73,7 @@
     "lane": "os",
     "status": "ga",
     "summary": "Red Hat OpenShift Container Platform (OCP) clusters deploy onto PowerVS LPARs co-located with AIX/IBM i databases.",
-    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-redhat-openshift-power",
+    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-app-modernization-using-RedHat-openshift",
     "sellerNote": "Enables modern cloud-native container workloads directly adjacent to core transactional databases on Power."
   },
   {
@@ -117,7 +117,7 @@
     "lane": "os",
     "status": "ga",
     "summary": "Power11 hardware supports Red Hat OpenShift Container Platform clusters co-located with AIX and IBM i workloads.",
-    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-redhat-openshift-power",
+    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-app-modernization-using-RedHat-openshift",
     "sellerNote": "Enable modern containerised workloads adjacent to core transactional databases on Power11."
   },
   {
@@ -161,7 +161,7 @@
     "lane": "os",
     "status": "ga",
     "summary": "Power10 hardware supports Red Hat OpenShift Container Platform deployments on Power.",
-    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-redhat-openshift-power",
+    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-app-modernization-using-RedHat-openshift",
     "sellerNote": "Container platform on the standard PowerVS hardware generation."
   },
   {
@@ -239,7 +239,7 @@
     "lane": "storage",
     "status": "ga",
     "summary": "Multi-attach shared storage volumes attach across multiple PowerVS instances for high-availability clustering and shared filesystems.",
-    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-managing-storage-volumes",
+    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-creating-power-virtual-server#configuring-instance",
     "sellerNote": "Essential for Oracle RAC and PowerHA shared disk cluster architectures."
   },
   {
@@ -250,7 +250,7 @@
     "lane": "storage",
     "status": "ga",
     "summary": "Virtual Persistent Memory (vPMEM) volumes attach directly to PowerVS LPARs to maintain data across reboots at DRAM speeds.",
-    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-attaching-vpmem",
+    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-vPMEM",
     "sellerNote": "Dramatically slashes SAP HANA restart times by keeping tables cached in non-volatile memory."
   },
   {
@@ -294,7 +294,7 @@
     "lane": "backups",
     "status": "ga",
     "summary": "IBM i native BRMS (5770-BR1) and Cloud Storage Solutions (5733-ICC) stream backups directly to Cloud Object Storage.",
-    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-backup-brms-icc",
+    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-backup-ibmi#brms-icc",
     "sellerNote": "Standard vendor-free native IBM i backup automation writing directly to private COS buckets."
   },
   {
@@ -305,7 +305,7 @@
     "lane": "backups",
     "status": "ga",
     "summary": "AIX mksysb system state captures and IBM Storage Protect (TSM) clients back up OS and enterprise databases to COS.",
-    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-aix-backups",
+    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-restoring-aix-mksysb-image",
     "sellerNote": "Industry standard for AIX bare-metal recovery and granular database snapshot protection."
   },
   {
@@ -371,7 +371,7 @@
     "lane": "replication",
     "status": "ga",
     "summary": "IBM Db2 Q-Replication replicates database transaction logs asynchronously over IBM MQ for active-active and reporting setups.",
-    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-ha-dr-mechanisms#db2-replication",
+    "docsUrl": "https://www.ibm.com/docs/en/idr/11.4.0?topic=po-q-replication",
     "sellerNote": "High-throughput log-based database replication allowing fine-grained schema and table filtering."
   },
   {
@@ -382,7 +382,7 @@
     "lane": "replication",
     "status": "partner",
     "summary": "Third-party logical replication software (Precisely MIMIX, Maxava HA) mirrors IBM i journals in real-time across systems.",
-    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-ha-dr-mechanisms#logical-rep",
+    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-replication-host",
     "sellerNote": "Proven software replication supporting cross-version and heterogeneous hardware migrations."
   },
   {
@@ -437,7 +437,7 @@
     "lane": "migration",
     "status": "ga",
     "summary": "IBM Lab Services delivers workload discovery, capacity sizing, migration execution, and 24/7 cutover assistance.",
-    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-planning#lab-services",
+    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-system-migration#lab-services",
     "sellerNote": "White-glove enterprise migration delivery team backed directly by IBM Power engineering."
   },
   {
@@ -448,7 +448,7 @@
     "lane": "migration",
     "status": "ga",
     "summary": "IBM Aspera high-speed FASP protocol transfers multi-terabyte disk images and database dumps into COS at maximum WAN speed.",
-    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-planning#aspera",
+    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-additional-migration-strategies-power#aspera-technologies",
     "sellerNote": "Eliminates network latency bottlenecks when moving massive datasets across global regions."
   },
   {
@@ -492,7 +492,7 @@
     "lane": "cloud_services",
     "status": "ga",
     "summary": "PowerVS hypervisors stream audit events to IBM Cloud Logs and guest OS agents send metrics to Cloud Monitoring.",
-    "docsUrl": "https://cloud.ibm.com/docs/ibm-cloud-logs",
+    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-cloud-log-events",
     "sellerNote": "Unified monitoring dashboards, threshold alerts, and compliance audit trail for Power workspaces."
   },
   {
@@ -514,7 +514,7 @@
     "lane": "backups",
     "status": "ga",
     "summary": "IBM i 5733-ICC uses standard S3 REST APIs to write and read backup volumes directly into Cloud Object Storage buckets.",
-    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-backup-brms-icc",
+    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-backup-ibmi#brms-icc",
     "sellerNote": "Direct object storage repository integration without staging disks."
   },
   {
@@ -536,7 +536,7 @@
     "lane": "backups",
     "status": "ga",
     "summary": "IBM Storage Protect server configures Cloud Object Storage as a scalable cloud-container storage pool for AIX backup retention.",
-    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-aix-backups",
+    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-restoring-aix-mksysb-image",
     "sellerNote": "Long-term tiered retention for enterprise AIX database and file backups."
   },
   {
@@ -580,7 +580,7 @@
     "lane": "migration",
     "status": "ga",
     "summary": "Aspera High-Speed Transfer streams multi-terabyte data directly into Cloud Object Storage buckets without packet loss.",
-    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-planning#aspera",
+    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-additional-migration-strategies-power#aspera-technologies",
     "sellerNote": "High-throughput WAN acceleration directly into IBM Cloud Object Storage."
   },
   {
@@ -690,7 +690,7 @@
     "lane": "backups",
     "status": "ga",
     "summary": "BRMS (5770-BR1) manages backup media and schedules on IBM i; ICC (5733-ICC) streams saved objects directly to Cloud Object Storage.",
-    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-backup-brms-icc",
+    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-backup-ibmi#brms-icc",
     "sellerNote": "Standard native IBM i backup path — no third-party software required."
   },
   {
@@ -701,7 +701,7 @@
     "lane": "backups",
     "status": "ga",
     "summary": "IBM Storage Protect client agent runs on AIX LPARs, capturing mksysb system images and incremental file/DB backups to COS storage pools.",
-    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-aix-backups",
+    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-restoring-aix-mksysb-image",
     "sellerNote": "Gold standard for AIX bare-metal recovery and granular Oracle/Db2 database backup."
   },
   {
@@ -745,7 +745,7 @@
     "lane": "replication",
     "status": "ga",
     "summary": "Db2 Q-Replication log reader agent runs on AIX, capturing transaction changes and forwarding via IBM MQ to target systems.",
-    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-ha-dr-mechanisms#db2-replication",
+    "docsUrl": "https://www.ibm.com/docs/en/idr/11.4.0?topic=po-q-replication",
     "sellerNote": "High-throughput log-based DB replication with schema filtering for active-active and reporting setups."
   },
   {
@@ -756,7 +756,7 @@
     "lane": "replication",
     "status": "ga",
     "summary": "Db2 Q-Replication log reader agent runs on IBM i, capturing Db2 for i journal changes and forwarding via IBM MQ.",
-    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-ha-dr-mechanisms#db2-replication",
+    "docsUrl": "https://www.ibm.com/docs/en/idr/11.4.0?topic=po-q-replication",
     "sellerNote": "Real-time IBM i database replication to cloud analytics and disaster recovery targets."
   },
   {
@@ -767,7 +767,7 @@
     "lane": "replication",
     "status": "partner",
     "summary": "MIMIX / Maxava journal reader runs on IBM i, replicating Db2 for i database journals and IFS objects in real time.",
-    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-ha-dr-mechanisms#logical-rep",
+    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-replication-host",
     "sellerNote": "Proven enterprise replication standard supporting cross-version and heterogeneous hardware migrations."
   },
   {
