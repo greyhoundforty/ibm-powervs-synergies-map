@@ -9,7 +9,7 @@
     "status": "ga",
     "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-getting-started",
     "desc": "Enterprise Power Systems hosted in IBM Cloud data centers. New deployments run on Power10 or Power11; Power9 capacity is available to existing clients only (restricted from August 2026). Supports multitenant virtual servers, dedicated hosts, shared processor pools (SPP), and Power Edge Router (PER) for private cloud connectivity.",
-    "value": "Lift and shift or modernize AIX, IBM i, and Linux workloads onto cloud-hosted IBM Power hardware without application re-architecting, backed by enterprise SLA and low-latency access to IBM Cloud services.",
+    "value": "Run AIX, IBM i and Linux workloads on IBM Power hardware hosted in IBM Cloud, on an architecture the docs describe as identical to certified on-premises Power infrastructure, with pay-as-you-use billing and low-latency (under 1 ms via Direct Link, per the FAQ) connectivity to IBM Cloud services.",
     "questions": [
       "Do you have enterprise AIX, IBM i, or Linux on Power workloads running on-premises?",
       "Are you looking to migrate to modern Power10 or Power11 server architectures in cloud?",
@@ -23,10 +23,10 @@
       "x86 code rewrite / refactoring"
     ],
     "differentiators": [
-      "Native IBM Power hardware hosted and managed directly by IBM (Power10/Power11 standard; Power9 grandfathered)",
+      "Native IBM Power hardware hosted and managed by IBM (Power11 and Power10 systems; Power9 available only to existing clients and end of life on 31 Dec 2027)",
       "Power Edge Router (PER) integration with Transit Gateway and VPC",
-      "Granular fractional core billing and shared processor pools",
-      "Official IBM i license mobility and software tier support"
+      "Shared processor pools and fractional (0.25-core) shared processor entitlements, billed per core-hour",
+      "IBM i software tiers (P05, P10, P20, P30) on Power10 and later, and an IBM i Moveable Operating License (MOL) option to move existing on-premises IBM i OS entitlements through IBM support"
     ]
   },
   {
@@ -39,7 +39,7 @@
     "status": "ga",
     "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-getting-started",
     "desc": "IBM Power11 is the latest generation of IBM Power hardware, delivering next-generation AI accelerators, enhanced SMT capabilities, and improved memory bandwidth. Generally available in select IBM Cloud data centers.",
-    "value": "Future-proof your Power workloads on IBM's most advanced processor architecture with built-in AI inferencing acceleration and improved performance-per-core over Power10.",
+    "value": "Run AIX, IBM i and Linux workloads on IBM Power11 systems (S1122, E1150, E1180) in IBM Power Virtual Server.",
     "questions": [
       "Are you planning new AIX or IBM i deployments and want the latest hardware generation?",
       "Do your workloads benefit from AI inferencing or higher memory throughput?",
@@ -50,9 +50,8 @@
       "x86 AI-accelerated instances (AWS, Azure)"
     ],
     "differentiators": [
-      "Latest IBM Power architecture with integrated AI acceleration",
-      "Highest performance-per-core for AIX and IBM i transactional workloads",
-      "Available as multitenant or dedicated host configurations"
+      "Latest IBM Power generation offered in PowerVS (Power11: S1122, E1150, E1180)",
+      "Power11 is available as shared (multi-tenant) virtual server instances and, on S1122, as dedicated hosts."
     ]
   },
   {
@@ -65,7 +64,7 @@
     "status": "ga",
     "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-getting-started",
     "desc": "IBM Power10 is the standard hardware generation for new PowerVS deployments. Delivers up to 4x more memory bandwidth, 3x more energy efficiency, and significantly improved SMT8 multi-threading over Power9. Widely available across all IBM Cloud PowerVS data centers.",
-    "value": "The broadly available standard for new PowerVS workloads — AIX, IBM i, Linux, and OpenShift — with a proven track record and widest regional coverage.",
+    "value": "Power10 systems (S1022, E1050, E1080) run AIX, IBM i, Linux and OpenShift workloads in IBM Power Virtual Server; model availability varies by data center.",
     "questions": [
       "Are you sizing a new AIX, IBM i, or SAP HANA migration for production PowerVS?",
       "Do you require certified SAP HANA hardware with scale-up memory options?",
@@ -77,9 +76,7 @@
       "Azure HBv4 HPC instances"
     ],
     "differentiators": [
-      "4x memory bandwidth improvement over Power9 for in-memory database workloads",
-      "SAP HANA certified with scale-up profiles to multiple terabytes of RAM",
-      "Broadest regional availability of any PowerVS hardware generation"
+      "SAP HANA certified with scale-up profiles to multiple terabytes of RAM"
     ]
   },
   {
@@ -92,7 +89,7 @@
     "status": "restricted",
     "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-getting-started",
     "desc": "⚠ New client deployments restricted from August 2026. Power9 hardware is available to existing PowerVS clients only — all new workloads must target Power10 or Power11. Existing clients may continue running Power9 LPARs.",
-    "value": "Continuity for existing Power9 PowerVS workloads that cannot immediately migrate to Power10/Power11 due to application certification, ISV support, or contractual constraints.",
+    "value": "Power9 (E980, S922) is available to existing clients until end of life on 31 Dec 2027; plan migration to Power10 or Power11 by opening a support ticket.",
     "questions": [
       "Are you an existing PowerVS client with active Power9 LPARs?",
       "Have your ISV applications been certified for Power10/Power11 yet?",
@@ -103,9 +100,9 @@
       "Continued on-premises operation"
     ],
     "differentiators": [
-      "Grandfathered availability for existing clients preserving existing investment",
-      "Same PowerVS control plane and APIs as Power10/Power11",
-      "Path to Power10/Power11 migration via mksysb or OVA image export"
+      "Existing Power9 virtual server instances continue to run until end of life on 31 Dec 2027; new Power9 deployments are no longer available to clients without existing Power9 VSIs.",
+      "Power9 VSIs are created and managed in the same PowerVS workspace workflow as Power10 and Power11, although some features are available only on Power10 or later.",
+      "Export a Power9 VSI as an OVA image to Cloud Object Storage, or restore an AIX mksysb image, to move workloads; for Power9 end-of-life migration to Power10 or Power11, IBM directs clients to open a support ticket."
     ]
   },
   {
@@ -118,7 +115,7 @@
     "status": "ga",
     "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-operating-systems-powervs",
     "desc": "Enterprise UNIX operating system on PowerVS — AIX 7.2 (TL5 or later) and 7.3 are supported. IBM-provided stock images are available for 7.2 and 7.3. Custom AIX images can be brought for supported versions. Includes SUMA patch management and RSCT/RMC cluster integration.",
-    "value": "Provides mission-critical reliability, security, and binary compatibility for Oracle Database, SAP NetWeaver, and custom UNIX enterprise applications. Migrate existing AIX LPARs to PowerVS without re-compiling or re-architecting applications.",
+    "value": "Run AIX workloads, including SAP NetWeaver and Oracle Database, on PowerVS, and migrate existing AIX LPARs by restoring an AIX mksysb image.",
     "questions": [
       "Which AIX version (7.2, 7.3, or older) and Technology Level are your on-premises LPARs currently running?",
       "Are you running enterprise databases like Oracle, Db2, or Sybase on AIX?",
@@ -132,9 +129,8 @@
       "Linux x86 rehosting"
     ],
     "differentiators": [
-      "Decades of binary backward compatibility without recompiling binaries",
-      "Dynamic LPAR reconfiguration of CPU and RAM without downtime",
-      "Native IBM Cloud stock images for AIX 7.2 and 7.3 with cloud-init customization",
+      "Resize CPU and memory on a running AIX instance with dynamic LPAR, within 1/8x to 8x of the provisioned values; larger changes require a shutdown.",
+      "IBM-provided stock images for AIX 7.3 and AIX 7.2 (for example AIX 7.3 TL4 SP2 and AIX 7.2 TL5 SP13); AIX supports custom cloud-init configuration per the FAQ.",
       "Bring your own custom AIX image for supported versions (AIX 7.2 TL5 or later)"
     ],
     "supportedVersions": [
@@ -164,7 +160,7 @@
     "status": "ga",
     "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-operating-systems-powervs",
     "desc": "Integrated operating environment with built-in Db2 database, robust security, and subsystem architecture (IBM i 7.3, 7.4, 7.5). Supports P05 to P30 Virtual Software Tiers (VST) and Virtual Serial Numbers (VSN). VSTs decouple licensing from physical hardware — billing follows the tier assigned to the VSI.",
-    "value": "Runs Core ERP, financial, and manufacturing applications without re-platforming. Enables access via modern REST APIs, ACS 5250, and seamless hybrid cloud extensions. Right-size IBM i licensing to actual workload needs using Virtual Software Tiers rather than paying for a full physical machine tier.",
+    "value": "Runs IBM i applications built on Db2, RPG and CL on PowerVS, with 5250 access over SSL. On Power10 or later, IBM i software tiers (P05, P10, P20, P30) size licensing to the VSI's vCPU and memory limits.",
     "questions": [
       "What IBM i software tier (P05, P10, P20, P30) and OS version is your workload currently running on-premises?",
       "Are ISV applications tied to hardware CPU serial numbers (requiring Virtual Serial Numbers / VSN)?",
@@ -177,9 +173,9 @@
       "Custom mainframe emulation / x86 rewrite"
     ],
     "differentiators": [
-      "Virtual Software Tiers (VST) decouple IBM i licensing from physical hardware for right-sized cloud billing",
-      "Integrated Db2 database and object-based operating environment",
-      "Virtual Serial Numbers (VSN) protect legacy ISV software licensing investments",
+      "IBM i software tiers (P05, P10, P20, P30) set the IBM i license price by VSI vCPU and memory limits; available on Power10 or later and constrained by the physical system model.",
+      "IBM i runs integrated business applications that rely on IBM Db2, RPG and CL.",
+      "A Virtual Serial Number (VSN) is a unique 7-digit identifier used for licensing and tracking, and stays with the VSI when it moves.",
       "IBM i licensing is part of the PowerVS workspace cost; an existing purchased IBM i licence cannot be reused, apart from the entitlement transfer the docs describe"
     ],
     "softwareTiers": [
@@ -260,7 +256,7 @@
     "status": "ga",
     "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-set-full-Linux",
     "desc": "Red Hat Enterprise Linux (RHEL) and SUSE Linux Enterprise Server (SLES) optimized for ppc64le architecture. Available with Full Linux Subscription (FLS) proxy repository updates and SAP HANA certification.",
-    "value": "High-throughput, memory-bandwidth intensive platform for large SAP HANA scale-up databases, high-performance computing, and Red Hat OpenShift on Power.",
+    "value": "Linux (RHEL, SLES) on PowerVS supports SAP HANA certified profiles and Red Hat OpenShift on Power.",
     "questions": [
       "Are you running SAP HANA, S/4HANA, or SAP BW/4HANA on Power?",
       "Do you require Full Linux Subscription (FLS) for automated OS patching in IBM Cloud?",
@@ -270,9 +266,9 @@
       "Linux on x86 (AWS EC2, Azure VMs, GCP Compute Engine)"
     ],
     "differentiators": [
-      "Up to 8 threads per core (SMT8) and superior memory bandwidth for in-memory databases",
+      "SAP HANA profiles on Linux can run in SMT4 or SMT8 mode (up to 8 threads per core).",
       "SAP HANA certified hardware profiles up to multi-terabyte RAM scale-up instances",
-      "Integrated repository proxy for seamless OS security updates via FLS"
+      "Full Linux subscription (FLS) updates are delivered through a proxy configured by a cloud-init script, or by DNS auto-registration on PER workspaces; extra charges apply."
     ]
   },
   {
@@ -283,9 +279,9 @@
     "os": ["ocp"],
     "hub": false,
     "status": "ga",
-    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-redhat-openshift-power",
+    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-app-modernization-using-RedHat-openshift",
     "desc": "Container application platform running CoreOS worker and master nodes natively on PowerVS LPARs, co-located alongside AIX and IBM i core transaction databases.",
-    "value": "Modernize applications with cloud-native microservices and operators directly adjacent to core legacy databases on the same high-speed internal backplane.",
+    "value": "Modernize applications with cloud-native microservices, containers and Red Hat OpenShift on IBM Power Virtual Server.",
     "questions": [
       "Are you modernizing legacy monolithic applications with containerized microservices?",
       "Do your container applications require ultra-low latency access to IBM i or AIX Db2 backends?",
@@ -296,9 +292,7 @@
       "Public cloud managed Kubernetes (EKS, GKE, AKS)"
     ],
     "differentiators": [
-      "Co-located on the same Power hypervisor and SAN fabric as mission-critical databases",
-      "Enterprise support for ppc64le container images and Red Hat operators",
-      "Automated Terraform deployment templates for multi-node OpenShift clusters"
+      "Deploy multi-node OpenShift clusters on PowerVS using the IPI installer-based deployable architecture, or IBM-developed UPI playbooks."
     ]
   },
   {
@@ -352,7 +346,7 @@
     "differentiators": [
       "Runs on identical enterprise IBM FlashSystem NVMe/SSD hardware as Tier 0 and Tier 3 with software-governed IOPS profiles",
       "10 IOPS/GB allocation for latency-sensitive OLTP production workloads",
-      "Support for Global Replication Services (GRS) volume group mirroring and online tier switching"
+      "Supports Global Replication Services (GRS) volume group mirroring; storage tier changes for GRS volumes require temporarily disabling replication."
     ]
   },
   {
@@ -388,7 +382,7 @@
     "os": ["aix", "ibmi"],
     "hub": false,
     "status": "ga",
-    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-managing-storage-volumes",
+    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-creating-power-virtual-server#configuring-instance",
     "desc": "Multi-attach block storage volumes and logical volume groups that can be concurrently attached across multiple PowerVS LPARs for clustering and high availability.",
     "value": "Enables shared-disk clustering architectures such as Oracle RAC and PowerHA SystemMirror without physical SAN cabling complexity.",
     "questions": [
@@ -400,7 +394,7 @@
       "Azure Shared Disks"
     ],
     "differentiators": [
-      "SCSI-3 Persistent Reservations for enterprise clustering",
+      "Multi-instance shareable data volumes for enterprise clustering and shared-disk architectures",
       "Volume group consistency for multi-disk crash-consistent operations"
     ]
   },
@@ -412,7 +406,7 @@
     "os": ["aix", "linux"],
     "hub": false,
     "status": "ga",
-    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-attaching-vpmem",
+    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-vPMEM",
     "desc": "Non-volatile memory allocations attached directly to PowerVS virtual server instances on Power10 or later, preserving data across system restarts at DRAM-like speeds. Supported on AIX and Linux (including Linux for SAP HANA) VSIs. Up to 4 vPMEM volumes can be attached to a single AIX or Linux VSI. Not supported on IBM i VSIs. VSI must be in Shutoff state to add or remove volumes.",
     "value": "Dramatically accelerates SAP HANA restart times on Linux by keeping column store tables in persistent memory. On AIX, provides non-volatile in-memory data structures for workloads that require DRAM-speed persistence across reboots — without the overhead of hardware DIMM configuration.",
     "questions": [
@@ -441,7 +435,7 @@
     "status": "ga",
     "docsUrl": "https://cloud.ibm.com/docs/cloud-object-storage",
     "desc": "Highly scalable, durable, and cost-effective S3-compatible cloud object storage. Serves as the central repository for PowerVS custom images, backups, and archives.",
-    "value": "Provides indestructible, encrypted, multi-tier storage with zero ingress/egress fees within the IBM Cloud regional backbone.",
+    "value": "Provides highly durable, encrypted, multi-tier object storage with zero egress fees across the private network within the IBM Cloud regional backbone.",
     "questions": [
       "Where are you storing OS golden images, mksysb backups, and database archive logs?",
       "Do you need immutable storage with write-once-read-many (WORM) retention policies?",
@@ -453,7 +447,7 @@
       "Google Cloud Storage"
     ],
     "differentiators": [
-      "Information Dispersal Algorithm (IDA) guarantees 99.999999999% (11 9s) durability",
+      "Erasure coding and geographic data dispersal across multiple locations guarantee high data durability and availability without full-copy replication.",
       "Direct private interconnect from PowerVS via PER, Transit Gateway, and VPE endpoints",
       "Immutable Object Lock compliance policies for ransomware protection"
     ]
@@ -468,7 +462,7 @@
     "status": "partner",
     "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-backup-strategies#baas",
     "desc": "Enterprise Backup-as-a-Service (BaaS) automated backup solution for PowerVS AIX and IBM i workloads, powered by Cobalt Iron SaaS and IBM Storage Protect technology.",
-    "value": "Eliminates backup infrastructure management with policy-driven, automated protection, centralized monitoring, and automated cloud repository tiering.",
+    "value": "Removes the need to build and run your own backup servers: Compass Vaults are preconfigured in IBM Cloud, operations are automated, and policies are set from the Compass Commander console.",
     "questions": [
       "Do you want fully managed, automated Backup-as-a-Service for your PowerVS workloads?",
       "Are you looking to eliminate on-prem tape and manual backup operations?",
@@ -481,8 +475,8 @@
     ],
     "differentiators": [
       "Pre-integrated IBM Cloud catalog deployment template with backup VPC and VPE wiring",
-      "Deep integration with AIX and IBM i OS backup agents and Db2 databases",
-      "Air-gapped cyber resilience and automated ransomware threat analytics"
+      "Compass agents protect AIX and Linux, an iSCSI virtual tape library serves IBM i backups from BRMS or SAV, and Cobalt Iron lists Db2, Oracle and SAP HANA among the protected workloads",
+      "Immutable, encrypted backup copies with Zero Access architecture, analytics-driven ransomware anomaly detection (Cyber Shield) and network-isolated clean-room recovery, per Cobalt Iron"
     ]
   },
   {
@@ -495,7 +489,7 @@
     "status": "partner",
     "docsUrl": "https://www.falconstor.com/partners/ibm-partnership/powervs-resident-backup/",
     "desc": "Virtual Tape Library (VTL) software appliance running on PowerVS or VPC, presenting standard iSCSI tape drives to IBM i, AIX, and Linux with industry-leading deduplication to COS.",
-    "value": "Allows existing tape-based backup scripts (BRMS, tar, mksysb, Veeam) to continue operating unchanged while drastically cutting cloud storage costs via 20:1+ deduplication.",
+    "value": "Lets existing backup software that writes to tape, such as BRMS, IBM Storage Protect (TSM) and Veeam, keep working through a virtual tape library, while deduplication and compression cut backup storage capacity by up to 95%.",
     "questions": [
       "Does your IBM i / AIX operational team rely on native tape commands (SAVLIB, SAVOBJ, mksysb)?",
       "Are high cloud storage transfer and storage costs a concern for backup data?",
@@ -507,9 +501,9 @@
       "AWS Storage Gateway Tape"
     ],
     "differentiators": [
-      "Patented block-level deduplication engine reduces storage footprint up to 95%",
-      "Native iSCSI VTL emulation requiring zero changes to legacy IBM i and AIX scripts",
-      "Available as an IBM Cloud catalog deployable tile on Power and VPC"
+      "Patented deduplication and compression reduce backup storage capacity by up to 95%",
+      "Virtual tape library emulation that is compatible with existing IBM i and AIX backup software and operational procedures, with no changes to the existing environment",
+      "Available as IBM Cloud catalog tiles: FalconStor StorSafe VTL for PowerVS Cloud (IBM data center) and for Power On-Premises (Client location)"
     ]
   },
   {
@@ -520,9 +514,9 @@
     "os": ["ibmi"],
     "hub": false,
     "status": "ga",
-    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-backup-brms-icc",
+    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-backup-ibmi#brms-icc",
     "desc": "Native IBM i Backup, Recovery and Media Services (BRMS 5770-BR1) integrated with IBM Cloud Storage Solutions for i (5733-ICC) to stream backups directly to Cloud Object Storage.",
-    "value": "Standard, vendor-free native IBM i backup automation that writes save files and media volumes directly to scalable cloud object storage over private VPE.",
+    "value": "IBM i backup automation with BRMS and IBM Cloud Storage Solutions (5733-ICC) that backs up LPARs to IBM Cloud Object Storage by way of virtual tapes and image catalogs, which need extra LPAR storage until they are moved to Cloud Object Storage.",
     "questions": [
       "Is BRMS already your enterprise standard for IBM i media and backup management?",
       "Do you want to write backups directly to IBM Cloud Object Storage without third-party backup servers?",
@@ -533,9 +527,8 @@
       "Third-party backup appliances"
     ],
     "differentiators": [
-      "Official IBM-developed and supported product for IBM i backup lifecycle",
-      "Direct REST S3 communication from IBM i to COS over private network paths",
-      "Seamless integration with IBM i control language (CL) commands and scheduling"
+      "BRMS is the IBM i product for automating backup, recovery, and media management; with IBM Cloud Storage Solutions (5733-ICC) it can move backup objects to IBM Cloud Object Storage.",
+      "IBM i reaches Cloud Object Storage through IBM Cloud Storage Solutions (5733-ICC) over a private path: a Transit Gateway to the COS direct endpoint, or a VPE."
     ]
   },
   {
@@ -546,9 +539,9 @@
     "os": ["aix"],
     "hub": false,
     "status": "ga",
-    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-aix-backups",
+    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-restoring-aix-mksysb-image",
     "desc": "System-level mksysb / savevg image backups combined with IBM Storage Protect (formerly Tivoli Storage Manager / TSM) client for enterprise file and database backups to COS.",
-    "value": "Comprehensive operating system bare-metal recovery and granular file/database level backup for mission-critical AIX workloads.",
+    "value": "Back up and restore the AIX root volume group with mksysb, and use IBM Storage Protect for file-level backups of AIX workloads.",
     "questions": [
       "How do you capture root volume group (rootvg) system state for disaster recovery?",
       "Do you use IBM Storage Protect (TSM) or Spectrum Protect across your enterprise?",
@@ -559,9 +552,7 @@
       "Commvault Complete Backup"
     ],
     "differentiators": [
-      "Gold standard for AIX operating system recovery and NIM server provisioning",
-      "Direct cloud storage device class support in IBM Storage Protect",
-      "Support for live database online backup APIs (Oracle RMAN, Db2 backup)"
+      "mksysb images can restore an AIX rootvg on Power Virtual Server."
     ]
   },
   {
@@ -600,7 +591,7 @@
     "status": "partner",
     "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-additional-backup-strategies",
     "desc": "Enterprise agent-based backup solution for AIX environments, providing file-level and volume-level backup directly to Veeam backup repositories.",
-    "value": "Enables customers standardizing on Veeam across hybrid cloud and x86 to incorporate AIX workloads into a single data management platform.",
+    "value": "Veeam Agent for IBM AIX backs up AIX to the same repositories as other Veeam workloads and is managed from the same Veeam console.",
     "questions": [
       "Is Veeam Backup & Replication your enterprise-wide backup management platform?",
       "Do you want a unified backup dashboard across both x86 VPC instances and PowerVS AIX?"
@@ -612,7 +603,7 @@
     ],
     "differentiators": [
       "Native Veeam Agent for AIX integration with Veeam Backup & Replication console",
-      "Unified policy management across mixed x86 and Power environments"
+      "Back up AIX alongside Windows and Linux servers to the same repositories and manage them from one Veeam console."
     ]
   },
   {
@@ -625,7 +616,7 @@
     "status": "ga",
     "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-getting-started-GRS",
     "desc": "Storage-subsystem-level asynchronous remote volume replication between paired PowerVS data centers (e.g., Dallas to Washington, Frankfurt to London).",
-    "value": "Provides turnkey, hardware-level disaster recovery with minimal RPO/RTO without consuming CPU cycles or requiring host-based replication agents on the LPAR.",
+    "value": "Provides SAN-based, asynchronous volume replication (IBM FlashSystem Global Mirror Change Volume) between paired IBM Cloud data centers as the foundation for disaster recovery, with minimal impact to applications at the primary location. Effective RPO depends on network throughput and application characteristics.",
     "questions": [
       "What are your cross-region Disaster Recovery (DR) RPO and RTO requirements?",
       "Do you want storage-level replication that operates independently of the guest operating system?",
@@ -636,8 +627,8 @@
       "Host-based software replication"
     ],
     "differentiators": [
-      "Built-in SAN replication managed via PowerVS console, API, and CLI",
-      "Zero host CPU overhead or guest OS driver requirements",
+      "SAN-based Global Replication Services for Power Virtual Server volumes, managed through the Power Virtual Server API and CLI (volumes can also be created from the console).",
+      "Replication runs at the SAN storage layer (IBM FlashSystem Global Mirror Change Volume) and is enabled per volume and volume group in Power Virtual Server; keep volume groups to 30 volumes or fewer for predictable I/O response times.",
       "Volume group consistency across multi-volume application and database sets"
     ]
   },
@@ -651,7 +642,7 @@
     "status": "ga",
     "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-ha-dr-on-cloud",
     "desc": "High availability and disaster recovery clustering software for AIX. Automates workload failover across LPARs or sites using heartbeat networks and shared storage.",
-    "value": "Maximizes application uptime for mission-critical enterprise workloads like SAP, Oracle, and Db2 by detecting component failures and initiating sub-minute automated failover.",
+    "value": "PowerHA SystemMirror minimizes unplanned downtime for critical workloads on Power by monitoring resources and automatically failing over, restarting services on available cluster nodes when failures occur; Smart Assists are available for applications such as SAP NetWeaver, Oracle and Db2.",
     "questions": [
       "Do you have near-zero RTO requirements for AIX mission-critical applications?",
       "Are you running clustered databases (Oracle, Db2, SAP) requiring automated health monitoring and IP takeover?",
@@ -662,7 +653,7 @@
       "Red Hat High Availability Cluster"
     ],
     "differentiators": [
-      "Deepest integration with AIX kernel, RSCT, and Power hardware architecture",
+      "PowerHA SystemMirror for AIX runs on AIX virtual servers in Power Virtual Server. Features that depend on HMC, VIOS or host access are unavailable (PowerHA 7.2.6 SP1 or later supports ROHA functions in the cloud).",
       "Smart Assist modules for SAP, Oracle, Db2, and WebSphere for automated failover configuration",
       "PowerHA SystemMirror for AIX Standard Edition is purchased by monthly subscription and downloaded from ESS"
     ]
@@ -677,7 +668,7 @@
     "status": "ga",
     "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-ha-dr-on-cloud",
     "desc": "High availability and data replication solution for IBM i utilizing Independent Auxiliary Storage Pools (IASP) and Geographic Mirroring (synchronous or asynchronous).",
-    "value": "Replicates entire database libraries and IFS directories at the page level to a target system without database journaling overhead or record-level locks.",
+    "value": "Replicates the data in an independent ASP (IASP), including libraries and IFS directories placed in it, at the page level to a second IBM i system by using PowerHA geographic mirroring, which is handled within the IBM i operating system rather than by journal-based logical replication.",
     "questions": [
       "Are your IBM i applications architected with Independent ASPs (IASPs)?",
       "Do you require cross-data center high availability for IBM i with automated cluster failover?",
@@ -690,8 +681,7 @@
     ],
     "differentiators": [
       "Native IBM-engineered storage and OS clustering for IBM i",
-      "Page-level Geographic Mirroring operates underneath the Db2 database engine",
-      "Zero application journaling overhead or database trigger management"
+      "Geographic mirroring replicates at the page level within the IBM i operating system, independent of the objects (including Db2 for i tables) stored in the IASP."
     ]
   },
   {
@@ -702,9 +692,9 @@
     "os": ["aix", "ibmi"],
     "hub": false,
     "status": "ga",
-    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-ha-dr-mechanisms#db2-replication",
+    "docsUrl": "https://www.ibm.com/docs/en/idr/11.4.0?topic=po-q-replication",
     "desc": "High-speed, low-latency logical data replication technology for IBM Db2 databases utilizing WebSphere MQ / IBM MQ message queues to distribute transaction changes.",
-    "value": "Enables active-active data distribution, continuous availability, and real-time data feeding to analytics platforms with minimal latency.",
+    "value": "Replicates Db2 data between servers in one direction, bidirectionally or peer-to-peer with low latency, for failover, workload distribution and data availability during planned outages.",
     "questions": [
       "Are you running enterprise Db2 databases that require active-active cross-site replication?",
       "Do you need to replicate specific schemas or tables rather than full disk volumes?",
@@ -716,9 +706,9 @@
       "Striim"
     ],
     "differentiators": [
-      "Optimized specifically for Db2 database transaction logs on Power",
+      "Q Capture reads the Db2 recovery log and sends committed transactions over IBM MQ queues to Q Apply, which applies them to the targets.",
       "Supports selective table filtering, transformation, and conflict detection",
-      "Scales across high-volume OLTP transaction workloads"
+      "Provides high-volume, low-latency replication with a multithreaded Q Apply program that can keep up with the speed of the communication channel."
     ]
   },
   {
@@ -729,9 +719,9 @@
     "os": ["ibmi"],
     "hub": false,
     "status": "partner",
-    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-ha-dr-mechanisms#logical-rep",
+    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-replication-host",
     "desc": "Third-party journal-based logical replication software (Precisely MIMIX, Maxava HA, Quick-EDD) replicating IBM i database journals and IFS objects between systems in real-time.",
-    "value": "Provides real-time continuous replication between heterogeneous hardware, different OS versions, or hybrid on-premises to PowerVS targets with active-read capability on secondary nodes.",
+    "value": "Provides journal-based, real-time logical replication for IBM i between servers, storage and OS versions, including from on-premises systems to Power Virtual Server, with the option to distribute real-time data to additional servers (for example Assure MIMIX).",
     "questions": [
       "Is MIMIX or Maxava already licensed and deployed in your on-premises IBM i estate?",
       "Do you need real-time replication between different IBM i OS versions or hardware tiers?",
@@ -742,9 +732,9 @@
       "Hardware SAN replication"
     ],
     "differentiators": [
-      "Works across dissimilar storage, hardware generations, and OS releases",
-      "Target database is fully open and accessible for real-time reporting and queries",
-      "Proven enterprise standard across thousands of IBM i production environments"
+      "Assure MIMIX (Precisely) states that it replicates between any combination of IBM i server, storage and OS versions.",
+      "Assure MIMIX (Precisely) can feed real-time replicated data to additional servers for workload balancing and data distribution.",
+      "Precisely states that thousands of companies worldwide use Assure MIMIX for IBM i HA/DR (vendor claim)."
     ]
   },
   {
@@ -757,7 +747,7 @@
     "status": "partner",
     "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-migration-strategies-managed-thirdparty",
     "desc": "Minimal-downtime migration methodology leveraging FalconStor StorSafe VTL replication from on-premises Power systems directly into PowerVS instances.",
-    "value": "Dramatically compresses migration cutover windows by continuously seeding and deduplicating tape backup volumes to IBM Cloud prior to final cutover.",
+    "value": "Compresses migration cutover windows by continuously seeding and deduplicating tape backup volumes to IBM Cloud prior to final cutover.",
     "questions": [
       "What is your maximum allowable downtime window for cutover to PowerVS?",
       "How many terabytes of IBM i or AIX data need to be migrated over the network?",
@@ -768,9 +758,7 @@
       "Full offline cold backup cutovers"
     ],
     "differentiators": [
-      "WAN-optimized replication with 95%+ deduplication eliminates bandwidth bottlenecks",
-      "Replicates standard VTL save files without installing invasive kernel drivers on source LPARs",
-      "Enables rapid test mock cutovers without disrupting ongoing on-premises production"
+      "Replication with up to 95% data reduction reduces bandwidth requirements for migration."
     ]
   },
   {
@@ -783,7 +771,7 @@
     "status": "ga",
     "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-migration-strategies-power",
     "desc": "Workload migration path for IBM i utilizing BRMS and Cloud Storage Solutions for i (5733-ICC) to save on-prem libraries to COS and restore onto a PowerVS instance.",
-    "value": "Standard, scriptable migration path for IBM i environments moving to IBM Cloud: most steps can be automated with BRMS and ICC, which are priced by subscription term.",
+    "value": "Automatable migration path for IBM i environments moving to IBM Cloud: most steps can be automated with BRMS and ICC, which are priced by subscription term.",
     "questions": [
       "Are you planning an IBM i migration using existing BRMS skills and processes?",
       "Can your migration cutover accommodate a standard save-to-cloud and restore maintenance window?",
@@ -795,8 +783,7 @@
     ],
     "differentiators": [
       "Uses native IBM i BRMS and ICC utilities without extra third-party software procurement",
-      "Moves data to remote locations, including IBM Cloud Object Storage",
-      "Complete object-level fidelity for libraries, IFS objects, user profiles, and system configurations"
+      "Moves data to remote locations, including IBM Cloud Object Storage"
     ]
   },
   {
@@ -809,7 +796,7 @@
     "status": "ga",
     "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-restoring-aix-mksysb-image",
     "desc": "Standard AIX system migration using mksysb rootvg backup images and Network Installation Management (NIM) servers to provision identical AIX instances in PowerVS.",
-    "value": "Exact 1:1 replica migration of OS configurations, filesystems, customized middleware, and user accounts from on-prem AIX to PowerVS.",
+    "value": "Replicates AIX OS configurations and filesystems from on-prem to PowerVS using the mksysb image; application and data migration are addressed separately.",
     "questions": [
       "Do you have complex AIX rootvg customizations and configurations to preserve?",
       "Will you transfer mksysb images by scp or deploy a cloud NIM master?",
@@ -820,9 +807,9 @@
       "x86 OS porting"
     ],
     "differentiators": [
-      "Guaranteed operational fidelity for custom AIX kernel parameters and installed software",
+      "Restores the AIX rootvg from a mksysb image. Before conversion, verify that the inittab file has no entries that depend on the source environment.",
       "Replicate an AIX configuration by restoring an mksysb image: the image is transferred by scp to a staging file system on the PowerVS instance",
-      "Supported by IBM Power engineering with documented step-by-step procedures"
+      "Migration via mksysb image is documented with step-by-step procedures in IBM Power Virtual Server documentation."
     ]
   },
   {
@@ -835,7 +822,7 @@
     "status": "ga",
     "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-deploy-custom-image",
     "desc": "Open Virtual Appliance (OVA) image capture and export from on-premises IBM PowerVC or VIOS, uploaded to COS and imported directly as PowerVS boot images.",
-    "value": "Enables seamless VM mobility and template standardization across private Power enterprise clouds and IBM Cloud PowerVS.",
+    "value": "Enables VM migration from private Power (PowerVC/NPIV) environments to IBM Cloud PowerVS using OVA image export and import.",
     "questions": [
       "Are you currently managing on-premises Power virtualization with IBM PowerVC?",
       "Do you maintain standardized golden VM images and cloud-init templates for AIX, IBM i, or Linux?",
@@ -846,8 +833,7 @@
       "Manual system rebuilds"
     ],
     "differentiators": [
-      "Native OpenStack/PowerVC image format compatibility with PowerVS image catalog",
-      "Preserves VM disk metadata, volume attachments, and cloud-init initialization routines",
+      "Supports import of PowerVC-exported OVA images (NPIV environments) into the PowerVS boot image catalog via Cloud Object Storage.",
       "Direct API-driven import from IBM Cloud Object Storage buckets"
     ]
   },
@@ -859,9 +845,9 @@
     "os": ["aix", "ibmi", "linux", "ocp"],
     "hub": false,
     "status": "ga",
-    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-planning#lab-services",
+    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-system-migration#lab-services",
     "desc": "Specialized IBM Power Systems consulting team providing architecture design, workload discovery, migration execution, and cutover assistance.",
-    "value": "De-risks complex enterprise migrations with deep Power systems expertise, proven tooling, and 24/7 cutover war-room support.",
+    "value": "IBM Technology Expert Labs offers service offerings to assist with workload migration to IBM Power Virtual Server, including performance problem resolution.",
     "questions": [
       "Do you require expert hands-on assistance for enterprise database and ERP cutover?",
       "Are you migrating complex legacy environments with tight SLA requirements?",
@@ -871,11 +857,7 @@
       "Third-party generic cloud migration consultancies",
       "Internal DIY migration teams"
     ],
-    "differentiators": [
-      "Direct access to IBM Power and OS kernel development teams",
-      "Proprietary tooling for performance sizing (LPAR perf data, Workload Estimator)",
-      "Thousands of successful enterprise AIX and IBM i cloud migrations delivered"
-    ]
+    "differentiators": []
   },
   {
     "id": "mig_aspera",
@@ -885,9 +867,9 @@
     "os": ["aix", "ibmi", "linux", "ocp"],
     "hub": false,
     "status": "ga",
-    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-planning#aspera",
+    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-additional-migration-strategies-power#aspera-technologies",
     "desc": "Patented FASP protocol high-speed data transfer technology integrated into IBM Cloud Object Storage for rapid bulk data movement over long-distance WAN links.",
-    "value": "Transfers multi-terabyte database dumps, disk images, and archives up to 100x faster than standard FTP/HTTP without packet-loss degradation.",
+    "value": "Transfers large datasets up to 100x faster than standard TCP-based protocols, maintaining throughput across distance and packet loss.",
     "questions": [
       "Do you need to transfer tens or hundreds of terabytes over WAN connections with high latency?",
       "Is network transfer time the primary bottleneck in your migration planning schedule?"
@@ -898,9 +880,7 @@
       "Azure Data Box"
     ],
     "differentiators": [
-      "Patented FASP protocol fully utilizes available bandwidth regardless of network latency",
-      "Direct streaming ingestion into IBM Cloud Object Storage buckets",
-      "Built-in enterprise-grade AES-256 in-transit and at-rest encryption"
+      "Patented FASP protocol fully utilizes available bandwidth regardless of network latency"
     ]
   },
   {
@@ -913,7 +893,7 @@
     "status": "ga",
     "docsUrl": "https://cloud.ibm.com/docs/transit-gateway",
     "desc": "High-speed private cloud backbone router connecting PowerVS Power Edge Router (PER) workspaces with VPCs, Classic infrastructure, and Direct Link connections.",
-    "value": "Enables seamless private interconnectivity between Power workloads and x86 cloud services, on-prem data centers, and multi-cloud environments.",
+    "value": "Enables private interconnectivity between Power Virtual Server workspaces, IBM Cloud VPC and classic infrastructure, and on-premises networks (through Direct Link or VPN) over the IBM Cloud private network.",
     "questions": [
       "Do your PowerVS instances need to connect privately to IBM Cloud VPC applications or VPEs?",
       "Are you interconnecting multiple PowerVS workspaces across different regions?",
@@ -924,9 +904,9 @@
       "Azure Virtual WAN"
     ],
     "differentiators": [
-      "Direct native attachment point for PowerVS PER workspaces",
-      "Multi-zone and cross-region global interconnectivity on IBM private backbone",
-      "Low latency, high-bandwidth software-defined routing fabric"
+      "Power Edge Router (PER)-enabled Power Virtual Server workspaces attach to IBM Cloud Transit Gateway as a Power Virtual Server connection.",
+      "Local and global routing over the IBM Cloud private network, with redundant, fault-tolerant gateways within Multi-Zone Regions and redundancy groups across regions.",
+      "Local and global routing options on the IBM Cloud private network, optimized for performance."
     ]
   },
   {
@@ -939,7 +919,7 @@
     "status": "ga",
     "docsUrl": "https://cloud.ibm.com/docs/vpc",
     "desc": "Software-defined Virtual Private Cloud network hosting front-end x86 application tiers, container clusters (ROKS/IKS), and auxiliary services adjacent to PowerVS.",
-    "value": "Provides a secure, isolated cloud network for modern web, API, and microservice applications that transact with Power backends.",
+    "value": "Provides a secure, isolated virtual network in IBM Cloud; VPC workloads can connect privately to Power Virtual Server workspaces through Transit Gateway.",
     "questions": [
       "Are you modernizing web front-ends, API gateways, or microservices on x86 in VPC?",
       "Do you need jump hosts, bastion servers, or VPN gateways for PowerVS administrative access?"
@@ -950,9 +930,9 @@
       "GCP VPC"
     ],
     "differentiators": [
-      "Low-latency private adjacency to PowerVS workspaces via Transit Gateway",
+      "Private connectivity to Power Virtual Server workspaces through IBM Cloud Transit Gateway.",
       "Native Virtual Private Endpoints (VPE) for secure IBM Cloud service consumption",
-      "Enterprise security groups, network ACLs, and routing table policies"
+      "Security groups, network ACLs, and custom routing tables."
     ]
   },
   {
@@ -965,7 +945,7 @@
     "status": "ga",
     "docsUrl": "https://cloud.ibm.com/docs/key-protect",
     "desc": "Cloud-based Key Management Service (KMS) providing Envelope Encryption and FIPS 140-2 Level 3 hardware security module (HSM) protection for storage keys.",
-    "value": "Gives enterprise full control over encryption keys (Bring Your Own Key / BYOK) used to encrypt Cloud Object Storage buckets and AIX/Linux storage volumes.",
+    "value": "Lets you bring your own customer-managed root keys (BYOK) to encrypt IBM Cloud Object Storage buckets and Power Virtual Server AIX and Linux storage volumes.",
     "questions": [
       "Do enterprise compliance regulations mandate customer-controlled encryption keys (BYOK)?",
       "Do you need centralized key lifecycle management, rotation, and audit tracking across IBM Cloud?"
@@ -976,9 +956,9 @@
       "HashiCorp Vault"
     ],
     "differentiators": [
-      "Hardware security module (HSM) backed encryption with FIPS 140-2 Level 3 certification",
+      "Hardware security module (HSM) backed encryption with FIPS 140-3 Level 3 certified HSMs (Standard plan).",
       "Native integration with IBM Cloud Object Storage and VPC storage layers",
-      "Successor platform for KMIP and enterprise cloud key protection"
+      "Provides native, VMware-certified KMIP support as an alternative to the KMIP for VMware offering."
     ]
   },
   {
@@ -989,9 +969,9 @@
     "os": ["aix", "ibmi", "linux", "ocp"],
     "hub": false,
     "status": "ga",
-    "docsUrl": "https://cloud.ibm.com/docs/ibm-cloud-logs",
+    "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-cloud-log-events",
     "desc": "Enterprise observability suite ingesting platform telemetry, CPU/memory performance metrics, and audit logs from PowerVS workspaces and operating system agents.",
-    "value": "Provides unified visibility, proactive threshold alerting, and audit compliance across hybrid Power and cloud infrastructure.",
+    "value": "Provides PowerVS platform metrics and threshold alerting through IBM Cloud Monitoring and audit events through IBM Cloud Logs.",
     "questions": [
       "Do you require centralized audit logging for all PowerVS workspace lifecycle events and API calls?",
       "Do you need real-time performance dashboards and threshold alerts for CPU, RAM, and disk I/O?",
@@ -1003,9 +983,9 @@
       "Splunk"
     ],
     "differentiators": [
-      "Built-in platform event routing directly from PowerVS hypervisors into IBM Cloud Logs",
-      "Cost-optimized log routing with cold-storage COS tiering for long-term retention",
-      "Integrated metrics dictionary for PowerVS virtual instances and placement groups"
+      "Power Virtual Server automatically generates management (audit) events for your workspace resources and forwards them to IBM Cloud Logs in the matching geographic location.",
+      "Policy-based log routing with the TCO Optimizer to control cost, with data stored in your own IBM Cloud Object Storage buckets (Smart Tier or Standard) for long-term retention.",
+      "A metrics dictionary for Power Virtual Server instances (pvm-instance) covering CPU, memory, network, and disk."
     ]
   },
   {
@@ -1018,7 +998,7 @@
     "status": "ga",
     "docsUrl": "https://cloud.ibm.com/docs/vpc?topic=vpc-vpn-create-server",
     "desc": "Software-defined IPSec Site-to-Site VPN and OpenVPN Client-to-Site VPN servers hosted on VPC, routing administrative and user traffic to PowerVS via Transit Gateway.",
-    "value": "Official replacement for legacy PowerVS VPNaaS, enabling secure encrypted connectivity for remote administrators (ACS 5250, SSH) and branch offices.",
+    "value": "Replacement path for the retired PowerVS VPNaaS (end of life 14 July 2025): IBM Cloud VPC site-to-site VPN and client-to-site VPN provide encrypted connectivity to Power Virtual Server instances.",
     "questions": [
       "How do remote administrators access IBM i ACS 5250 consoles or AIX SSH terminals?",
       "Do you need redundant IPSec VPN tunnels between on-premises data centers and PowerVS?",
@@ -1029,9 +1009,9 @@
       "Azure VPN Gateway"
     ],
     "differentiators": [
-      "Fully managed high availability gateway service with auto-scaling",
-      "Official recommended architectural pattern for PowerVS remote administrative access",
-      "Seamless integration with IBM Cloud IAM authentication and MFA"
+      "High-availability VPN gateways (active-active or active-standby for site-to-site; multi-zone for client-to-site servers).",
+      "IBM documents VPN for VPC and Client VPN for VPC as the move path from the retired PowerVS VPNaaS.",
+      "Client-to-site VPN servers support IBM Cloud IAM passcode authentication and multi-factor authentication."
     ]
   },
   {
@@ -1044,7 +1024,7 @@
     "status": "ga",
     "docsUrl": "https://cloud.ibm.com/docs/dl?topic=dl-models-for-diversity-and-redundancy-in-direct-link",
     "desc": "Dedicated private WAN connection from on-premises data centers or co-location facilities into IBM Cloud via IBM-managed PoPs. Direct Link 2.0 connections terminate on Transit Gateway, giving PowerVS workspaces sub-millisecond private access to on-premises resources without traversing the public internet.",
-    "value": "Provides consistent, low-latency private connectivity between on-premises Power estates and PowerVS — essential for hybrid active-active database replication, large data migration, and regulated workloads that prohibit internet transit.",
+    "value": "Provides private, low-latency connectivity between on-premises networks and IBM Cloud, including Power Virtual Server workspaces through Transit Gateway, without traversing the public internet.",
     "questions": [
       "Do your AIX or IBM i workloads require private, deterministic network connectivity to on-premises systems?",
       "Are you running active-active replication (PowerHA, GRS, MIMIX) across on-premises and PowerVS?",
@@ -1059,10 +1039,10 @@
       "Internet VPN (IPSec Site-to-Site)"
     ],
     "differentiators": [
-      "Terminates directly on IBM Cloud Transit Gateway — single attachment reaches PowerVS, VPC, and Classic",
-      "Dedicated bandwidth options from 50 Mbps to 10 Gbps with consistent SLA-backed latency",
-      "Required for sub-millisecond replication latency in PowerHA and Geographic Mirroring cross-site DR",
-      "Supports BGP route filtering and MED tuning for granular hybrid routing control"
+      "Attaches to IBM Cloud Transit Gateway; one Direct Link connection reaches all networks on the gateway, including Power Virtual Server, VPC, and classic.",
+      "Port speeds from 50 Mbps to 10 Gbps (Direct Link Connect 50 Mbps-5 Gbps; Direct Link Dedicated 1-10 Gbps), with approximately 1.5 ms latency within a local area.",
+      "Direct Link Dedicated offers dedicated, private connectivity with approximately 1.5 ms latency within the local area (data centers with the same three-letter prefix, such as DAL, AMS or MEL).",
+      "Supports BGP route filtering (import and export route filters) and AS-prepend route-preference control for hybrid routing control."
     ]
   },
   {
@@ -1075,7 +1055,7 @@
     "status": "ga",
     "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-integrate-scc",
     "desc": "IBM Cloud Security and Compliance Center (SCC) Workload Protection provides continuous compliance, posture management, vulnerability scanning, and threat detection for PowerVS workloads. CSPM (Cloud Security Posture Management) is enabled at the PowerVS workspace level and covers AIX and Linux hosts. A Workload Protection agent is deployed directly on AIX and Linux LPARs for host-level security. IBM i is not supported by the Workload Protection agent.",
-    "value": "Automates continuous compliance validation against industry standards (CIS, PCI, DORA, IBM Cloud Framework for Financial Services) directly on Power workloads — closing the gap between cloud infrastructure controls and OS-level security posture.",
+    "value": "Automates continuous compliance checks for Power Virtual Server workspaces against frameworks such as IBM Cloud Framework for Financial Services, DORA, CIS IBM Cloud Foundations Benchmark and PCI, and (with the agent) CIS Linux/AIX benchmark posture on the OS.",
     "questions": [
       "Are your PowerVS AIX or Linux workloads subject to regulatory compliance frameworks such as PCI, DORA, or CIS benchmarks?",
       "Do you need continuous automated compliance scanning rather than point-in-time audits?",
@@ -1090,10 +1070,10 @@
       "Azure Defender for Cloud"
     ],
     "differentiators": [
-      "CSPM enabled directly in the PowerVS workspace console — no separate toolchain deployment required",
+      "Enable cloud security posture management (CSPM) from the Power Virtual Server workspace console, by default at workspace creation or later under Integrations.",
       "Workload Protection agent supports both AIX (CIS AIX Benchmark posture) and Linux (posture + host scanning + threat detection)",
-      "Linux agent adds runtime threat detection via syscall event processing not available in generic cloud security tools",
-      "Unified compliance dashboard covering IBM Cloud infrastructure controls and Power OS-level posture in one view"
+      "The Linux agent adds runtime threat detection and response by processing syscall events.",
+      "Workload Protection provides a unified platform for security and compliance across hybrid and multicloud environments, including Power Virtual Server workspaces."
     ]
   }
 ]
