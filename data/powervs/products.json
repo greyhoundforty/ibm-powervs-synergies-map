@@ -1047,14 +1047,14 @@
   },
   {
     "id": "cloud_scc",
-    "label": "IBM Cloud Security & Compliance Center",
+    "label": "Security and Compliance Center Workload Protection",
     "cat": "cloud_services",
     "plays": [6],
     "os": ["aix", "linux"],
     "hub": false,
     "status": "ga",
     "docsUrl": "https://cloud.ibm.com/docs/power-iaas?topic=power-iaas-integrate-scc",
-    "desc": "IBM Cloud Security and Compliance Center (SCC) Workload Protection provides continuous compliance, posture management, vulnerability scanning, and threat detection for PowerVS workloads. CSPM (Cloud Security Posture Management) is enabled at the PowerVS workspace level and covers AIX and Linux hosts. A Workload Protection agent is deployed directly on AIX and Linux LPARs for host-level security. IBM i is not supported by the Workload Protection agent.",
+    "desc": "IBM Cloud Security and Compliance Center Workload Protection (SCC Workload Protection) provides continuous compliance, posture management, vulnerability scanning, and threat detection for PowerVS workloads. CSPM (Cloud Security Posture Management) is enabled at the PowerVS workspace level and covers AIX and Linux hosts. A Workload Protection agent is deployed directly on AIX and Linux LPARs for host-level security. IBM i is not supported by the Workload Protection agent.",
     "value": "Automates continuous compliance checks for Power Virtual Server workspaces against frameworks such as IBM Cloud Framework for Financial Services, DORA, CIS IBM Cloud Foundations Benchmark and PCI, and (with the agent) CIS Linux/AIX benchmark posture on the OS.",
     "questions": [
       "Are your PowerVS AIX or Linux workloads subject to regulatory compliance frameworks such as PCI, DORA, or CIS benchmarks?",

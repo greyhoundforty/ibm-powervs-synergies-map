@@ -829,7 +829,7 @@ const ARCH_REGISTRY = {
       group: "Platform Security",
       items: [
         { id: "cloud_key_protect", icon: "key", label: "Key Protect", color: "#da1e28", desc: "Customer-managed encryption keys for PowerVS volumes" },
-        { id: "cloud_scc", icon: "scc", label: "SCC", color: "#da1e28", desc: "Security and Compliance Center posture for PowerVS" },
+        { id: "cloud_scc", icon: "scc", label: "SCC", color: "#da1e28", desc: "Security and Compliance Center Workload Protection posture for PowerVS" },
       ],
     },
     {
